@@ -3,7 +3,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.6.1";
+const PANEL_VERSION = "0.6.2";
 
 const TEXTS = {
   fr: {
@@ -46,7 +46,7 @@ const TEXTS = {
     removedDone: "Ces entités ne sont plus fournies par le package : {list}",
     orphans: "Toujours présentes dans Home Assistant, marquées « non fournies » : {list}. Vous pouvez les supprimer :",
     orphansLink: "Paramètres → Entités",
-    advice: "À vérifier avant d'aller plus loin — avis d'Entity Inventory (une entité créée par ce package lui-même n'existe pas encore et peut être signalée à tort)",
+    advice: "À vérifier avant d'aller plus loin — avis d'Entity Brief (une entité créée par ce package lui-même n'existe pas encore et peut être signalée à tort)",
     adviceErrors: "Erreurs probables",
     adviceWarnings: "Avertissements",
     backups: "Versions sauvegardées de « {name} »",
@@ -116,7 +116,7 @@ const TEXTS = {
     removedDone: "These entities are no longer provided by the package: {list}",
     orphans: "Still present in Home Assistant, marked “not provided”: {list}. You can remove them:",
     orphansLink: "Settings → Entities",
-    advice: "Check before going further — Entity Inventory advice (an entity created by this package itself does not exist yet and may be wrongly reported)",
+    advice: "Check before going further — Entity Brief advice (an entity created by this package itself does not exist yet and may be wrongly reported)",
     adviceErrors: "Likely errors",
     adviceWarnings: "Warnings",
     backups: "Saved versions of “{name}”",

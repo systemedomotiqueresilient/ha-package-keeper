@@ -161,7 +161,7 @@ async def test_secret_never_resolved_in_output(hass: HomeAssistant, entry, confi
     assert "ne-doit-jamais-sortir" not in (missing.detail or "")
 
 
-async def test_entity_inventory_advice(hass: HomeAssistant, entry) -> None:
+async def test_entity_brief_advice(hass: HomeAssistant, entry) -> None:
     async def validate(call: ServiceCall) -> dict:
         if "light" not in call.data["yaml"]:
             return {"valid": False, "errors": ["Rien à vérifier"], "warnings": [],
@@ -170,7 +170,7 @@ async def test_entity_inventory_advice(hass: HomeAssistant, entry) -> None:
                 "entities_checked": 1, "actions_checked": 0}
 
     hass.services.async_register(
-        "entity_inventory", "validate", validate, supports_response=SupportsResponse.ONLY
+        "entity_brief", "validate", validate, supports_response=SupportsResponse.ONLY
     )
     outcome = await _manager(entry).async_save("salon", GOOD, dry_run=True)
     assert outcome.ok and outcome.advice == {}  # rien de cité : pas d'avis parasite
@@ -490,3 +490,24 @@ async def test_rename_rolled_back(hass: HomeAssistant, entry, config_dir: Path, 
     assert (packages / "salon.yaml").read_text(encoding="utf-8") == GOOD + "# v2\n"
     assert not (packages / "rdc").exists()
     assert [b["id"] for b in await manager.async_backups("salon")] == backups
+
+
+async def test_advice_fallback_to_sdr_entity_inventory(hass: HomeAssistant, entry, monkeypatch) -> None:
+    """Transition : l'ancienne Entity Inventory SDR sert encore ; l'autre, jamais."""
+    from custom_components.package_keeper import manager as manager_module
+
+    calls: list[ServiceCall] = []
+
+    async def validate(call: ServiceCall) -> dict:
+        calls.append(call)
+        return {"errors": ["x"], "entities_checked": 1, "actions_checked": 0}
+
+    hass.services.async_register(
+        "entity_inventory", "validate", validate, supports_response=SupportsResponse.ONLY
+    )
+    manager = _manager(entry)
+    monkeypatch.setattr(manager_module, "is_sdr_integration", lambda hass, domain: False)
+    assert (await manager.async_save("salon", GOOD, dry_run=True)).advice == {}
+    assert not calls  # homonyme d'un autre auteur : jamais appelé
+    monkeypatch.setattr(manager_module, "is_sdr_integration", lambda hass, domain: True)
+    assert (await manager.async_save("salon", GOOD, dry_run=True)).advice == {"errors": ["x"]}

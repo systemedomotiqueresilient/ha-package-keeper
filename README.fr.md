@@ -4,7 +4,7 @@
 
 Enregistrez les **packages YAML proposés par une IA** sans File Editor ni SSH. Vous collez le package dans un panneau latéral, Package Keeper le vérifie, l'enregistre dans `/config/packages/` et contrôle la configuration de Home Assistant. **Si le package casse la configuration, l'ancienne version est remise automatiquement.**
 
-C'est le complément d'[Entity Inventory](https://github.com/systemedomotiqueresilient/ha-entity-inventory) : Entity Inventory donne à l'IA la structure de votre installation, en lecture seule, et Package Keeper enregistre ce que l'IA propose. Les deux s'installent séparément.
+C'est le complément d'[Entity Brief](https://github.com/systemedomotiqueresilient/ha-entity-brief) : Entity Brief donne à l'IA la structure de votre installation, en lecture seule, et Package Keeper enregistre ce que l'IA propose. Les deux s'installent séparément.
 
 ## Ce que fait Package Keeper, et ce qu'il ne fait jamais
 
@@ -46,10 +46,10 @@ Avec HACS (dépôt personnalisé) : ajoutez `https://github.com/systemedomotique
 
 ## Utilisation
 
-Le panneau **Package Keeper** apparaît dans la barre latérale, pour les administrateurs uniquement. Si d'autres intégrations SDR sont installées (Entity Inventory, Partition Map…), Home Assistant propose, par une réparation, de les regrouper sous une seule entrée **Hub SDR** ; l'adresse `/package-keeper` reste valable.
+Le panneau **Package Keeper** apparaît dans la barre latérale, pour les administrateurs uniquement. Si d'autres intégrations SDR sont installées (Entity Brief, Partition Map…), Home Assistant propose, par une réparation, de les regrouper sous une seule entrée **Hub SDR** ; l'adresse `/package-keeper` reste valable.
 
-1. **Nouveau package** : donnez un nom de fichier (lettres minuscules, chiffres, `_`), puis collez le YAML proposé par l'IA. Suivez la convention d'Entity Inventory : **la pièce d'abord, puis la fonction** (`salon_derivees`, `appartement_temperature_moyenne`), et une première ligne de commentaire qui décrit le package.
-2. **Vérifier** : le YAML est lu avec le chargeur de Home Assistant, avec les mêmes `!secret` et `!include`. Si **Entity Inventory** est installé, son action `validate` donne aussi son avis sur les entités et les actions. Cet avis est indicatif : une entité que le package crée lui-même n'existe pas encore et peut donc être signalée. À ce stade, rien n'est encore écrit.
+1. **Nouveau package** : donnez un nom de fichier (lettres minuscules, chiffres, `_`), puis collez le YAML proposé par l'IA. Suivez la convention d'Entity Brief : **la pièce d'abord, puis la fonction** (`salon_derivees`, `appartement_temperature_moyenne`), et une première ligne de commentaire qui décrit le package.
+2. **Vérifier** : le YAML est lu avec le chargeur de Home Assistant, avec les mêmes `!secret` et `!include`. Si **Entity Brief** est installé, son action `validate` donne aussi son avis sur les entités et les actions. Cet avis est indicatif : une entité que le package crée lui-même n'existe pas encore et peut donc être signalée. À ce stade, rien n'est encore écrit.
 3. **Enregistrer** : Package Keeper sauvegarde l'ancienne version, écrit le fichier de façon atomique, puis lance le contrôle de configuration, le même que le bouton *Vérifier la configuration*.
    - **Si un nouveau problème apparaît** (erreur YAML, intégration mal configurée, entité définie deux fois…), **la modification est annulée** et le problème est affiché.
    - Un problème qui existait déjà avant votre modification ne bloque pas l'enregistrement : sinon, on ne pourrait jamais réparer une configuration déjà cassée ailleurs.
@@ -79,7 +79,7 @@ Désactivée par défaut, elle se règle dans les options de l'intégration. Cha
 
 ## Téléphone admin, commun aux intégrations SDR
 
-Comme Entity Inventory, Sentinel Report, Deferred Restart et Partition Map, Package Keeper crée sa propre entité **Téléphone admin**, un capteur de diagnostic.
+Comme Entity Brief, Sentinel Report, Deferred Restart et Partition Map, Package Keeper crée sa propre entité **Téléphone admin**, un capteur de diagnostic.
 
 - **À l'installation**, le champ est prérempli avec le téléphone déjà choisi dans une autre intégration SDR. Package Keeper lit cette valeur sans jamais modifier l'autre intégration.
 - **La valeur est copiée** dans Package Keeper : elle reste valable si l'autre intégration est supprimée.

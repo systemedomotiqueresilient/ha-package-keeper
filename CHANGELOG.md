@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.6.2] - 2026-11-28
+
+### Modifié
+- **Entity Inventory devient Entity Brief** (domaine `entity_brief`) : l'avis indicatif avant enregistrement vient désormais de `entity_brief.validate`. Pendant la transition, l'ancienne Entity Inventory SDR (`entity_inventory.validate`) sert encore si Entity Brief n'est pas installée ; une autre intégration de même domaine `entity_inventory`, sans rapport, n'est jamais appelée (codeowner SDR exigé). `after_dependencies` : ajout d'`entity_brief`.
+
 ## [0.6.1] - 2026-11-28
 
 ### Corrigé

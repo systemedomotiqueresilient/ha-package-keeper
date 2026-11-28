@@ -1,6 +1,6 @@
 # Package Keeper : consignes pour les agents
 
-Intégration Home Assistant (domaine `package_keeper`). Elle enregistre les packages YAML proposés par une IA depuis un panneau latéral réservé aux administrateurs, avec un contrôle de configuration et un retour arrière automatique. C'est le complément d'Entity Inventory, qui reste en lecture seule.
+Intégration Home Assistant (domaine `package_keeper`). Elle enregistre les packages YAML proposés par une IA depuis un panneau latéral réservé aux administrateurs, avec un contrôle de configuration et un retour arrière automatique. C'est le complément d'Entity Brief, qui reste en lecture seule.
 
 ## Règles
 - **On n'écrit QUE dans le dossier des packages et dans `/config/.package_keeper`** (sauvegardes, et depuis la 0.5.0 le dépôt Git miroir `git/`). Un envoi Git ne part que vers le dépôt choisi par l'occupant : HTTPS privé, ou `file://` sous `/share` ou `/media`. On ne modifie jamais `configuration.yaml` : si les packages ne sont pas activés, on explique comment faire (Samba share, puis Notepad++).

@@ -18,7 +18,7 @@ from homeassistant.helpers import check_config, entity_registry as er
 from homeassistant.util.yaml.loader import Secrets, load_yaml_dict
 
 from . import deep_checks, store
-from .admin_phone import CONF_ADMIN_NOTIFY_TARGET, async_notify_admin
+from .admin_phone import CONF_ADMIN_NOTIFY_TARGET, async_notify_admin, is_sdr_integration
 from .const import (
     CONF_BACKUPS_KEPT,
     CONF_NOTIFY_CHANGES,
@@ -113,7 +113,8 @@ class PackageManager:
             "directory": _display_dir(self.config_dir, setup.directory),
             "packages": packages,
             "deleted": deleted,
-            "entity_inventory": self.hass.services.has_service("entity_inventory", "validate"),
+            # Clé gardée pour compatibilité : vrai si un avis est disponible (Entity Brief)
+            "entity_inventory": self._advice_domain() is not None,
             "version": VERSION,  # le panneau compare avec la sienne (mise à jour sans rechargement)
             "git": self.git.as_dict() if self.git else {"mode": "off", "status": "disabled"},
         }
@@ -411,24 +412,40 @@ class PackageManager:
         await self._phone("rolled_back", name, always=True)
         return True
 
+    def _advice_domain(self) -> str | None:
+        """Intégration qui donne l'avis : Entity Brief (0.11.0 et plus).
+
+        Pendant la transition, l'ancienne Entity Inventory SDR (même code, ancien
+        domaine) sert encore. Une autre intégration nommée Entity Inventory utilise
+        aussi ce domaine : elle n'est jamais appelée (codeowner SDR exigé).
+        """
+        if self.hass.services.has_service("entity_brief", "validate"):
+            return "entity_brief"
+        if self.hass.services.has_service("entity_inventory", "validate") and is_sdr_integration(
+            self.hass, "entity_inventory"
+        ):
+            return "entity_inventory"
+        return None
+
     async def _advice(self, text: str) -> dict[str, list[str]]:
-        """Avis d'Entity Inventory (entités, actions, syntaxe), s'il est installé.
+        """Avis d'Entity Brief (entités, actions, syntaxe), s'il est installé.
 
         Indicatif seulement : une entité créée par le package lui-même n'existe
         pas encore et peut être signalée.
         """
-        if not self.hass.services.has_service("entity_inventory", "validate"):
+        domain = self._advice_domain()
+        if domain is None:
             return {}
         try:
             result = await self.hass.services.async_call(
-                "entity_inventory",
+                domain,
                 "validate",
                 {"yaml": text},
                 blocking=True,
                 return_response=True,
             )
         except HomeAssistantError as err:
-            _LOGGER.debug("Avis d'Entity Inventory indisponible : %s", err)
+            _LOGGER.debug("Avis d'Entity Brief indisponible : %s", err)
             return {}
         result = result or {}
         if not result.get("entities_checked") and not result.get("actions_checked"):

@@ -3,6 +3,7 @@
   "name": "Package Keeper",
   "after_dependencies": [
     "automation",
+    "entity_brief",
     "entity_inventory",
     "frontend",
     "repairs",
@@ -25,5 +26,5 @@
   "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-package-keeper/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.6.1"
+  "version": "0.6.2"
 }

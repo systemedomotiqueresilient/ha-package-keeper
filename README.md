@@ -4,7 +4,7 @@
 
 Save the **YAML packages proposed by an AI** without File Editor or SSH. You paste the package into a sidebar panel, and Package Keeper checks it, saves it to `/config/packages/` and runs Home Assistant's configuration check. **If the package breaks the configuration, the previous version is put back automatically.**
 
-It complements [Entity Inventory](https://github.com/systemedomotiqueresilient/ha-entity-inventory): Entity Inventory gives the AI the structure of your installation, read-only, and Package Keeper saves what the AI proposes. They are installed separately.
+It complements [Entity Brief](https://github.com/systemedomotiqueresilient/ha-entity-brief): Entity Brief gives the AI the structure of your installation, read-only, and Package Keeper saves what the AI proposes. They are installed separately.
 
 ## What Package Keeper does, and never does
 
@@ -46,10 +46,10 @@ With HACS (custom repository): add `https://github.com/systemedomotiqueresilient
 
 ## Usage
 
-The **Package Keeper** panel appears in the sidebar, for administrators only. If other SDR integrations are installed (Entity Inventory, Partition Map…), Home Assistant offers, through a repair, to group them under a single **Hub SDR** entry; the `/package-keeper` address keeps working.
+The **Package Keeper** panel appears in the sidebar, for administrators only. If other SDR integrations are installed (Entity Brief, Partition Map…), Home Assistant offers, through a repair, to group them under a single **Hub SDR** entry; the `/package-keeper` address keeps working.
 
-1. **New package**: give a file name (lowercase letters, digits, `_`), then paste the YAML proposed by the AI. Follow Entity Inventory's convention: **area first, then purpose** (`living_room_derivatives`, `flat_average_temperature`), and a first comment line describing the package.
-2. **Check**: the YAML is read with Home Assistant's loader, using the same `!secret` and `!include`. If **Entity Inventory** is installed, its `validate` action also gives its advice on entities and actions. That advice is indicative: an entity the package creates itself does not exist yet and may be reported. Nothing is written at this stage.
+1. **New package**: give a file name (lowercase letters, digits, `_`), then paste the YAML proposed by the AI. Follow Entity Brief's convention: **area first, then purpose** (`living_room_derivatives`, `flat_average_temperature`), and a first comment line describing the package.
+2. **Check**: the YAML is read with Home Assistant's loader, using the same `!secret` and `!include`. If **Entity Brief** is installed, its `validate` action also gives its advice on entities and actions. That advice is indicative: an entity the package creates itself does not exist yet and may be reported. Nothing is written at this stage.
 3. **Save**: Package Keeper backs up the previous version, writes the file atomically, then runs the configuration check, the same as the *Check configuration* button.
    - **If a new problem appears** (YAML error, misconfigured integration, entity defined twice…), **the change is cancelled** and the problem is shown.
    - A problem that already existed before your change does not block saving: otherwise a configuration already broken elsewhere could never be fixed.
@@ -79,7 +79,7 @@ Off by default, it is set in the integration options. Every **accepted** change 
 
 ## Admin phone, shared by the SDR integrations
 
-Like Entity Inventory, Sentinel Report, Deferred Restart and Partition Map, Package Keeper creates its own **Admin phone** entity, a diagnostic sensor.
+Like Entity Brief, Sentinel Report, Deferred Restart and Partition Map, Package Keeper creates its own **Admin phone** entity, a diagnostic sensor.
 
 - **At installation**, the field is pre-filled with the phone already chosen in another SDR integration. Package Keeper reads that value without ever modifying the other integration.
 - **The value is copied** into Package Keeper: it stays valid if the other integration is removed.
