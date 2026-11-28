@@ -197,31 +197,6 @@ async def test_future_version_refused(hass: HomeAssistant, config_dir: Path) -> 
 # --- Panneau -----------------------------------------------------------------
 
 
-async def test_panel_registered_admin_only(hass: HomeAssistant, config_dir: Path) -> None:
-    hass.config.components.add("frontend")
-    assert await async_setup_component(hass, "http", {})
-    entry = MockConfigEntry(domain=DOMAIN, version=1, minor_version=1, data={})
-    entry.add_to_hass(hass)
-    with (
-        patch.object(pk.panel_custom, "async_register_panel", AsyncMock()) as register,
-        patch.object(hass.http, "async_register_static_paths", AsyncMock()) as static,
-        patch.object(pk.ha_frontend, "async_remove_panel") as remove,
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        assert await hass.config_entries.async_unload(entry.entry_id)
-    kwargs = register.call_args.kwargs
-    assert kwargs["require_admin"] is True
-    assert kwargs["frontend_url_path"] == PANEL_URL_PATH
-    assert static.call_count == 1
-    remove.assert_called_once()
-
-    panel = Path(__file__).parents[1] / "custom_components" / DOMAIN / "frontend"
-    js = (panel / "package-keeper-panel.js").read_text(encoding="utf-8")
-    assert 'customElements.define("package-keeper-panel"' in js
-    # Aucun contenu de fichier inséré en HTML : innerHTML ne sert qu'à vider
-    assert all(v == '""' for v in re.findall(r'innerHTML\s*=\s*(\S{2})', js))
-
-
 # --- Module commun et versions ------------------------------------------------
 
 

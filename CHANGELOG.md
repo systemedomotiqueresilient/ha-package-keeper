@@ -2,6 +2,22 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.6.0] - 2026-11-28
+
+### Ajouté
+- **Brique du Hub SDR.** Socle `hub_sdr` **0.1.4** copié tel quel depuis `ha-sdr` (commit `934839f`), empreintes SHA-256 vérifiées par un test.
+  - Seule intégration SDR installée : l'entrée de menu reste « Package Keeper », à la même adresse `/package-keeper`.
+  - Avec d'autres intégrations SDR : une réparation propose de les regrouper sous une seule entrée « Hub SDR ». Rien ne change tant qu'elle n'est pas validée. L'adresse `/package-keeper` reste valable dans tous les cas (et le lien « Ouvrir Package Keeper » d'Entity Inventory).
+  - Carte de Package Keeper dans la vue d'ensemble du hub : nombre de packages et état de la synchronisation Git (commande WebSocket `package_keeper/hub_status`, réservée aux administrateurs).
+  - Page « À propos » fournie par le hub.
+  - La roue dentée de l'intégration ouvre toujours ses options (`config_panel` à False).
+
+### Modifié
+- **Page en mode intégré** : dans le hub, la page ne dessine plus sa propre barre de titre ; la version et l'état Git restent affichés en tête.
+- **Rechargement après une mise à jour** : géré par le hub ; le mécanisme propre à Package Keeper (rechargement automatique et bandeau) est retiré.
+- Manifest : `repairs` remplace `panel_custom` dans `after_dependencies`. Nouveau `repairs.py` (réparation de regroupement du hub).
+- Absence d'interface web : message en INFO (consigne Bug Beacon).
+
 ## [0.5.2] - 2026-11-27
 
 ### Ajouté

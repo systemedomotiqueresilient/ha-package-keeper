@@ -46,7 +46,7 @@ Avec HACS (dépôt personnalisé) : ajoutez `https://github.com/systemedomotique
 
 ## Utilisation
 
-Le panneau **Package Keeper** apparaît dans la barre latérale, pour les administrateurs uniquement.
+Le panneau **Package Keeper** apparaît dans la barre latérale, pour les administrateurs uniquement. Si d'autres intégrations SDR sont installées (Entity Inventory, Partition Map…), Home Assistant propose, par une réparation, de les regrouper sous une seule entrée **Hub SDR** ; l'adresse `/package-keeper` reste valable.
 
 1. **Nouveau package** : donnez un nom de fichier (lettres minuscules, chiffres, `_`), puis collez le YAML proposé par l'IA. Suivez la convention d'Entity Inventory : **la pièce d'abord, puis la fonction** (`salon_derivees`, `appartement_temperature_moyenne`), et une première ligne de commentaire qui décrit le package.
 2. **Vérifier** : le YAML est lu avec le chargeur de Home Assistant, avec les mêmes `!secret` et `!include`. Si **Entity Inventory** est installé, son action `validate` donne aussi son avis sur les entités et les actions. Cet avis est indicatif : une entité que le package crée lui-même n'existe pas encore et peut donc être signalée. À ce stade, rien n'est encore écrit.

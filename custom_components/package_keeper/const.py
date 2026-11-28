@@ -3,13 +3,15 @@
 from typing import Final
 
 DOMAIN: Final = "package_keeper"
-VERSION: Final = "0.5.2"  # identique à manifest.json et au fichier VERSION
+VERSION: Final = "0.6.0"  # identique à manifest.json et au fichier VERSION
 
 # Panneau latéral
 PANEL_URL_PATH: Final = "package-keeper"
 PANEL_ELEMENT: Final = "package-keeper-panel"
 FRONTEND_URL: Final = "/package_keeper_static"
 PANEL_ICON: Final = "mdi:package-variant-closed"
+# Fiche de l'intégration (page « À propos » du Hub SDR)
+SUBSTACK_URL: Final = "https://systemedomotiqueresilient.substack.com"
 
 # Fichiers
 PACKAGES_DIR_DEFAULT: Final = "packages"

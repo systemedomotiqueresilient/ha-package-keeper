@@ -5,7 +5,7 @@
     "automation",
     "entity_inventory",
     "frontend",
-    "panel_custom",
+    "repairs",
     "script"
   ],
   "categories": [
@@ -25,5 +25,5 @@
   "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-package-keeper/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.5.2"
+  "version": "0.6.0"
 }

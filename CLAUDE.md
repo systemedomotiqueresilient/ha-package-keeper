@@ -22,6 +22,11 @@ Intégration Home Assistant (domaine `package_keeper`). Elle enregistre les pack
   - envoi par `async_notify_admin`.
 - **Synchronisation entre agents** : carnet Evernote dédié (00 : le protocole, 01 : la spécification, 02 : le journal, où l'on ajoute ses entrées à la fin).
 
+## Socle `hub_sdr` (Hub SDR, 0.6.0)
+- **Référence** : `ha-sdr/hub_sdr/` (spec : note 03 du carnet Evernote). Copié **tel quel** dans `custom_components/package_keeper/hub_sdr/`, jamais modifié ici ; le test `test_hub_copy_identical` vérifie les SHA-256 du `CHANGELOG_hub_sdr.md`.
+- La page n'est plus enregistrée par `panel_custom` : c'est le hub qui la pose à `/package-keeper` (`async_register_brick` dans `__init__.py`). En mode intégré (`hub.embedded`), pas de barre de titre ; le rechargement après mise à jour est géré par le hub.
+- `config_panel` reste False (Package Keeper a un options flow).
+
 ## Versions
 La version doit être identique dans `manifest.json`, `const.py` (`VERSION`), `VERSION` et `PANEL_VERSION` en tête de `frontend/package-keeper-panel.js` (sinon le panneau se croit périmé et recharge la page). Un test le vérifie. Il faut aussi tenir à jour `CHANGELOG.md` et `ROADMAP.md`.
 

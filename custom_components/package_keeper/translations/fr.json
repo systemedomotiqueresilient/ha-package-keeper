@@ -111,6 +111,17 @@
     "git_public_repo": {
       "title": "Package Keeper : dépôt Git distant public",
       "description": "Le dépôt {url} est public. Package Keeper n'envoie jamais vers un dépôt public : un package peut contenir un identifiant ou un mot de passe écrit en clair. Rendez-le privé, ou choisissez un autre dépôt dans les options. La synchronisation reprend seule une fois le dépôt privé."
+    },
+    "hub_sdr_grouping": {
+      "title": "{title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{title}",
+            "description": "{description}"
+          }
+        }
+      }
     }
   }
 }

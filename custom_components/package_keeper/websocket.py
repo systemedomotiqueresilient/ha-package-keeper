@@ -172,9 +172,72 @@ async def ws_reload(manager: PackageManager, msg: dict[str, Any]) -> dict:
     return {"reloaded": reloaded, "orphans": manager.async_orphans(msg["entities"])}
 
 
+_STATUS_TEXTS = {
+    "fr": {
+        "disabled": "Packages non activés dans configuration.yaml",
+        "count": "{n} packages",
+        "git_ok": "Git à jour",
+        "git_pending": "Git : {n} commit(s) en attente",
+        "git_paused": "Git en pause : voir Réparations",
+        "git_error": "Git : envoi impossible ({error})",
+        "git_unavailable": "Git absent",
+    },
+    "en": {
+        "disabled": "Packages not enabled in configuration.yaml",
+        "count": "{n} packages",
+        "git_ok": "Git up to date",
+        "git_pending": "Git: {n} commit(s) waiting",
+        "git_paused": "Git paused: see Repairs",
+        "git_error": "Git: push failed ({error})",
+        "git_unavailable": "git missing",
+    },
+}
+
+
+def hub_status(overview: dict[str, Any], lang: str) -> dict[str, str]:
+    """État affiché sur la carte de Package Keeper dans le Hub SDR."""
+    texts = _STATUS_TEXTS[lang]
+    if not overview["enabled"]:
+        return {"state": "todo", "text": texts["disabled"]}
+    parts = [texts["count"].format(n=len(overview["packages"]))]
+    git = overview.get("git") or {}
+    state = "ok"
+    status = git.get("status")
+    if status == "ok":
+        parts.append(texts["git_ok"])
+    elif status == "pending":
+        parts.append(texts["git_pending"].format(n=git.get("pending") or 0))
+    elif status == "paused":
+        state = "warning"
+        parts.append(texts["git_paused"])
+    elif status == "error":
+        state = "error"
+        parts.append(texts["git_error"].format(error=git.get("error") or "?"))
+    elif status == "unavailable":
+        state = "warning"
+        parts.append(texts["git_unavailable"])
+    return {"state": state, "text": " · ".join(parts)}
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/hub_status"})
+@websocket_api.async_response
+async def ws_hub_status(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    manager = _manager(hass)
+    lang = "fr" if (hass.config.language or "").startswith("fr") else "en"
+    if manager is None:
+        connection.send_result(msg["id"], {"state": "error", "text": "not loaded"})
+        return
+    overview = await manager.async_overview()
+    connection.send_result(msg["id"], hub_status(overview, lang))
+
+
 @callback
 def async_register(hass: HomeAssistant) -> None:
     for command in (
+        ws_hub_status,
         ws_overview,
         ws_read,
         ws_save,

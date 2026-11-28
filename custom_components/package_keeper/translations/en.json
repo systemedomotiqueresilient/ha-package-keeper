@@ -111,6 +111,17 @@
     "git_public_repo": {
       "title": "Package Keeper: remote Git repository is public",
       "description": "The repository {url} is public. Package Keeper never pushes to a public repository: a package may contain an identifier or a password written in clear text. Make it private, or choose another repository in the options. Synchronisation resumes on its own once the repository is private."
+    },
+    "hub_sdr_grouping": {
+      "title": "{title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{title}",
+            "description": "{description}"
+          }
+        }
+      }
     }
   }
 }

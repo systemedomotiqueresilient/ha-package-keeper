@@ -46,7 +46,7 @@ With HACS (custom repository): add `https://github.com/systemedomotiqueresilient
 
 ## Usage
 
-The **Package Keeper** panel appears in the sidebar, for administrators only.
+The **Package Keeper** panel appears in the sidebar, for administrators only. If other SDR integrations are installed (Entity Inventory, Partition Map…), Home Assistant offers, through a repair, to group them under a single **Hub SDR** entry; the `/package-keeper` address keeps working.
 
 1. **New package**: give a file name (lowercase letters, digits, `_`), then paste the YAML proposed by the AI. Follow Entity Inventory's convention: **area first, then purpose** (`living_room_derivatives`, `flat_average_temperature`), and a first comment line describing the package.
 2. **Check**: the YAML is read with Home Assistant's loader, using the same `!secret` and `!include`. If **Entity Inventory** is installed, its `validate` action also gives its advice on entities and actions. That advice is indicative: an entity the package creates itself does not exist yet and may be reported. Nothing is written at this stage.
