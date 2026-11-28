@@ -3,7 +3,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.6.0";
+const PANEL_VERSION = "0.6.1";
 
 const TEXTS = {
   fr: {
@@ -154,7 +154,11 @@ const STYLE = `
   :host { display: block; height: 100%; background: var(--primary-background-color); color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
   .top { display: flex; align-items: center; gap: 12px; height: var(--header-height, 56px); padding: 0 16px; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, white); font-size: 20px; }
   .wrap { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; padding: 16px; box-sizing: border-box; height: calc(100% - var(--header-height, 56px)); }
-  @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; height: auto; } }
+  @media (max-width: 800px) {
+    .wrap { grid-template-columns: 1fr; height: auto; }
+    /* Écran étroit : c'est la page qui défile, la barre reste collée en haut */
+    .card { overflow: visible; }
+  }
   .card { background: var(--card-background-color); border-radius: var(--ha-card-border-radius, 12px); box-shadow: var(--ha-card-box-shadow, none); border: 1px solid var(--divider-color); padding: 16px; overflow: auto; }
   h2 { font-size: 16px; margin: 0 0 8px; }
   .muted { color: var(--secondary-text-color); font-size: 13px; }
@@ -183,7 +187,10 @@ const STYLE = `
   .head-embedded { display: flex; align-items: center; gap: 12px; padding: 12px 16px 0; font-size: 13px; color: var(--secondary-text-color); }
   .head-embedded .git { padding: 2px 8px; border-radius: 10px; background: var(--secondary-background-color, rgba(0,0,0,.06)); color: var(--primary-text-color); }
   .head-embedded .git.error, .head-embedded .git.paused { background: var(--error-color, #db4437); color: #fff; }
-  .wrap.embedded { height: auto; }
+  /* Dans le Hub SDR : même principe qu'en page autonome, chaque colonne défile
+     dans sa carte, ce qui garde la barre de boutons collante (0.6.1). La hauteur
+     retire la barre du hub et la ligne de version. */
+  @media (min-width: 801px) { .wrap.embedded { height: calc(100vh - var(--header-height, 56px) - 52px); } }
   .toolbar { position: sticky; top: -16px; z-index: 2; background: var(--card-background-color); margin: 0 -16px; padding: 4px 16px 8px; border-bottom: 1px solid var(--divider-color); }
   .toolbar .bar { margin: 8px 0 4px; }
   .results { max-height: 40vh; overflow: auto; }

@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.6.1] - 2026-11-28
+
+### Corrigé
+- **Barre de boutons collante dans le Hub SDR** (constaté par Mathieu sur le RPi 4) : en faisant défiler un long package, Vérifier, Enregistrer et les résultats disparaissaient. Dans le hub, la page avait une hauteur libre et c'était la page entière qui défilait, alors que la barre colle au défilement de sa carte. La page reprend une hauteur fixe sur grand écran, comme en page autonome : chaque colonne défile dans sa carte et la barre reste en haut.
+- **Écran étroit** (téléphone) : c'est la page qui défile ; les cartes ne créent plus leur propre défilement, et la barre reste collée en haut là aussi.
+
 ## [0.6.0] - 2026-11-28
 
 ### Ajouté
