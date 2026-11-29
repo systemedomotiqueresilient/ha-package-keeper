@@ -32,6 +32,7 @@
         "description": "Synchronisation Git actuelle : {mode}.\n\nLocale : chaque modification acceptée est commitée dans /config/.package_keeper/git. Distante : elle est aussi envoyée vers un dépôt PRIVÉ (GitHub, Gitea, Forgejo, GitLab) ou vers un dépôt local sous /share ou /media. Nécessite git, présent dans l'image officielle de Home Assistant.",
         "menu_options": {
           "general": "Réglages généraux (téléphone admin, notifications, sauvegardes)",
+          "audit": "Vérification nocturne des packages après une mise à jour de Home Assistant",
           "git_off": "Git : désactivée",
           "git_local": "Git : dépôt local seulement",
           "git_remote": "Git : dépôt local + dépôt distant (écran suivant)"
@@ -67,6 +68,18 @@
           "git_branch": "Branche dans laquelle Package Keeper envoie, par exemple main.",
           "git_username": "Nom du compte utilisé avec le jeton (n'importe quelle valeur convient pour GitHub).",
           "git_token": "Jeton limité à ce dépôt, en lecture et écriture de son contenu. Laissez vide pour garder le jeton déjà enregistré. Il n'est jamais réaffiché."
+        }
+      },
+      "audit": {
+        "title": "Vérification nocturne",
+        "description": "Après une mise à jour de Home Assistant, Package Keeper relit chaque package avec Entity Brief (le même avis que le bouton « Vérifier »), une seule fois, la nuit suivante. Il ne modifie aucun fichier : les packages concernés sont signalés dans le panneau. Une entité ou une action introuvable donne aussi une réparation et une notification au téléphone admin ; une syntaxe ancienne, qui fonctionne encore, est seulement signalée dans le panneau. Nécessite Entity Brief.",
+        "data": {
+          "audit_mode": "Vérifier après",
+          "audit_offset": "Heure de passage : coucher du soleil +"
+        },
+        "data_description": {
+          "audit_mode": "Une version majeure sort chaque mois (2026.12.0) ; les correctifs (2026.12.1, 2026.12.2…) suivent dans le mois.",
+          "audit_offset": "Nombre d'heures après le coucher du soleil, de 1 à 8 (4 par défaut). L'heure suit les saisons : vers 21 h 30 en hiver et 2 h en été avec 4 heures, en France."
         }
       }
     },
@@ -121,6 +134,19 @@
             "description": "{description}"
           }
         }
+      }
+    },
+    "audit_errors": {
+      "title": "Packages à revoir depuis Home Assistant {version}",
+      "description": "{count} package(s) citent une entité ou une action introuvable : {files}.\n\nOuvrez le panneau Package Keeper : les packages concernés portent un badge, et l'avis d'Entity Brief s'affiche à l'ouverture. Pour corriger, vous pouvez donner le contenu du fichier et cet avis à votre IA, puis enregistrer sa proposition dans le panneau.\n\nPackage Keeper ne modifie rien de lui-même. Cette réparation disparaît dès que les packages concernés sont modifiés ou ne signalent plus d'erreur."
+    }
+  },
+  "selector": {
+    "audit_mode": {
+      "options": {
+        "major": "chaque nouvelle version majeure (année.mois)",
+        "all": "chaque mise à jour, correctifs compris",
+        "off": "jamais (bouton « Vérifier tous les packages » seulement)"
       }
     }
   }

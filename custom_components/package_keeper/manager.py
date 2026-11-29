@@ -30,6 +30,7 @@ from .const import (
 from .store import PackageError, PackagesSetup
 
 if TYPE_CHECKING:
+    from .audit import PackageAudit
     from .git_sync import GitSync
 
 _LOGGER = logging.getLogger(__name__)
@@ -94,6 +95,7 @@ class PackageManager:
         self.config_dir = hass.config.config_dir
         self._lock = asyncio.Lock()
         self.git: GitSync | None = None  # branché par __init__ (0.5.0)
+        self.audit: PackageAudit | None = None  # branché par __init__ (0.7.0)
 
     # --- lecture -----------------------------------------------------------
 
@@ -114,10 +116,18 @@ class PackageManager:
             "packages": packages,
             "deleted": deleted,
             # Clé gardée pour compatibilité : vrai si un avis est disponible (Entity Brief)
-            "entity_inventory": self._advice_domain() is not None,
+            "entity_inventory": self.advice_domain() is not None,
             "version": VERSION,  # le panneau compare avec la sienne (mise à jour sans rechargement)
             "git": self.git.as_dict() if self.git else {"mode": "off", "status": "disabled"},
+            "audit": await self._audit_summary(packages),
         }
+
+    async def _audit_summary(self, packages: list[dict]) -> dict[str, Any] | None:
+        """Résultat de la dernière vérification de tous les packages (0.7.0)."""
+        if self.audit is None:
+            return None
+        await self.audit.async_refresh_issue(packages)
+        return self.audit.summary(packages)
 
     async def async_read(self, name: str) -> str:
         setup = await self._enabled_setup()
@@ -165,10 +175,10 @@ class PackageManager:
             if problems:
                 await self._run(store.discard, tmp)
                 outcome.error, outcome.detail = "invalid_content", "\n".join(problems)
-                outcome.advice = await self._advice(text)
+                outcome.advice = await self.async_advice(text)
                 return outcome
 
-            outcome.advice = await self._advice(text)
+            outcome.advice = await self.async_advice(text)
             old_body = await self._current_body(setup, name)
             outcome.reload, outcome.restart = self._reload_plan(body, old_body)
             if old_body is not None:
@@ -412,7 +422,7 @@ class PackageManager:
         await self._phone("rolled_back", name, always=True)
         return True
 
-    def _advice_domain(self) -> str | None:
+    def advice_domain(self) -> str | None:
         """Intégration qui donne l'avis : Entity Brief (0.11.0 et plus).
 
         Pendant la transition, l'ancienne Entity Inventory SDR (même code, ancien
@@ -427,13 +437,13 @@ class PackageManager:
             return "entity_inventory"
         return None
 
-    async def _advice(self, text: str) -> dict[str, list[str]]:
+    async def async_advice(self, text: str) -> dict[str, list[str]]:
         """Avis d'Entity Brief (entités, actions, syntaxe), s'il est installé.
 
         Indicatif seulement : une entité créée par le package lui-même n'existe
         pas encore et peut être signalée.
         """
-        domain = self._advice_domain()
+        domain = self.advice_domain()
         if domain is None:
             return {}
         try:

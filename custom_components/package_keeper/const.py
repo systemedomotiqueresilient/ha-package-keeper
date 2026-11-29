@@ -3,7 +3,7 @@
 from typing import Final
 
 DOMAIN: Final = "package_keeper"
-VERSION: Final = "0.6.2"  # identique à manifest.json et au fichier VERSION
+VERSION: Final = "0.7.0"  # identique à manifest.json et au fichier VERSION
 
 # Panneau latéral
 PANEL_URL_PATH: Final = "package-keeper"
@@ -42,3 +42,16 @@ CONF_GIT_DEBOUNCE: Final = "git_debounce"
 DEFAULT_GIT_DEBOUNCE: Final = 30
 MIN_GIT_DEBOUNCE: Final = 30
 MAX_GIT_DEBOUNCE: Final = 3600
+
+# Vérification nocturne des packages (0.7.0) : après une mise à jour de Home Assistant,
+# au coucher du soleil + décalage. « major » = nouvelle version année.mois ;
+# « all » = aussi les correctifs (2026.12.3).
+CONF_AUDIT_MODE: Final = "audit_mode"
+AUDIT_MODE_OFF: Final = "off"
+AUDIT_MODE_MAJOR: Final = "major"
+AUDIT_MODE_ALL: Final = "all"
+DEFAULT_AUDIT_MODE: Final = AUDIT_MODE_MAJOR
+CONF_AUDIT_OFFSET: Final = "audit_offset"  # heures après le coucher du soleil
+DEFAULT_AUDIT_OFFSET: Final = 4
+MIN_AUDIT_OFFSET: Final = 1
+MAX_AUDIT_OFFSET: Final = 8

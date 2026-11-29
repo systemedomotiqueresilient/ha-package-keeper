@@ -146,6 +146,17 @@ async def ws_restore(manager: PackageManager, msg: dict[str, Any]) -> dict:
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/audit"})
+@websocket_api.async_response
+@_handler
+async def ws_audit(manager: PackageManager, msg: dict[str, Any]) -> dict:
+    """« Vérifier tous les packages » : la vérification nocturne, tout de suite (0.7.0)."""
+    if manager.audit is None:
+        return {"ok": False, "error": "not_loaded"}
+    return await manager.audit.async_run()
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/dependents", vol.Required("name"): _NAME}
 )
@@ -181,6 +192,8 @@ _STATUS_TEXTS = {
         "git_paused": "Git en pause : voir Réparations",
         "git_error": "Git : envoi impossible ({error})",
         "git_unavailable": "Git absent",
+        "audit_errors": "{n} à corriger",
+        "audit_warnings": "{n} à moderniser",
     },
     "en": {
         "disabled": "Packages not enabled in configuration.yaml",
@@ -190,6 +203,8 @@ _STATUS_TEXTS = {
         "git_paused": "Git paused: see Repairs",
         "git_error": "Git: push failed ({error})",
         "git_unavailable": "git missing",
+        "audit_errors": "{n} to fix",
+        "audit_warnings": "{n} to modernise",
     },
 }
 
@@ -216,6 +231,16 @@ def hub_status(overview: dict[str, Any], lang: str) -> dict[str, str]:
     elif status == "unavailable":
         state = "warning"
         parts.append(texts["git_unavailable"])
+    # Vérification de tous les packages (0.7.0) : seules les erreurs changent l'état
+    audit = overview.get("audit") or {}
+    results = audit.get("results") or {}
+    errors = len(audit.get("errors") or [])
+    if errors:
+        parts.append(texts["audit_errors"].format(n=errors))
+        if state == "ok":
+            state = "warning"
+    if warnings := len(results) - errors:
+        parts.append(texts["audit_warnings"].format(n=warnings))
     return {"state": state, "text": " · ".join(parts)}
 
 
@@ -248,5 +273,6 @@ def async_register(hass: HomeAssistant) -> None:
         ws_restore,
         ws_dependents,
         ws_reload,
+        ws_audit,
     ):
         websocket_api.async_register_command(hass, command)

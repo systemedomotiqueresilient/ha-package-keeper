@@ -3,7 +3,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.6.2";
+const PANEL_VERSION = "0.7.0";
 
 const TEXTS = {
   fr: {
@@ -58,6 +58,15 @@ const TEXTS = {
     mergeMode: "Mode « include_dir_merge_named » : chaque fichier doit commencer par le nom du package, puis son contenu en retrait.",
     folder: "Dossier : {dir}",
     git: { ok: "Git : à jour", pending: "Git : {n} en attente", paused: "Git : en pause", error: "Git : erreur", unavailable: "Git : absent" },
+    auditRun: "Vérifier tous les packages",
+    auditRunning: "Vérification en cours…",
+    auditLast: "Dernière vérification : {date} (Home Assistant {version}) · {n} à revoir",
+    auditNever: "Pas encore de vérification de tous les packages.",
+    auditNoAdvisor: "La vérification de tous les packages nécessite Entity Brief.",
+    auditDone: "Vérification terminée : {n} package(s) sur {total} à revoir.",
+    auditBadgeError: "à corriger",
+    auditBadgeWarning: "à moderniser",
+    auditAdvice: "Signalé par la vérification du {date} (Home Assistant {version}) — avis d'Entity Brief. Pour corriger : donnez le contenu du fichier et cet avis à votre IA, puis collez sa proposition ici.",
     gitHint: "Synchronisation Git, détail dans le capteur « Synchronisation Git » et dans Paramètres → Réparations.",
     errors: {
       invalid_name: "Nom invalide : lettres minuscules, chiffres et _ uniquement (sous-dossier possible avec /).",
@@ -128,6 +137,15 @@ const TEXTS = {
     mergeMode: "“include_dir_merge_named” mode: each file must start with the package name, followed by its indented content.",
     folder: "Folder: {dir}",
     git: { ok: "Git: up to date", pending: "Git: {n} waiting", paused: "Git: paused", error: "Git: error", unavailable: "Git: missing" },
+    auditRun: "Check all packages",
+    auditRunning: "Checking…",
+    auditLast: "Last check: {date} (Home Assistant {version}) · {n} to review",
+    auditNever: "All packages have not been checked yet.",
+    auditNoAdvisor: "Checking all packages requires Entity Brief.",
+    auditDone: "Check finished: {n} of {total} package(s) to review.",
+    auditBadgeError: "to fix",
+    auditBadgeWarning: "to modernise",
+    auditAdvice: "Flagged by the check of {date} (Home Assistant {version}) — Entity Brief advice. To fix it: give the file content and this advice to your AI, then paste its proposal here.",
     gitHint: "Git synchronisation, details in the “Git synchronisation” sensor and in Settings → Repairs.",
     errors: {
       invalid_name: "Invalid name: lowercase letters, digits and _ only (subfolder allowed with /).",
@@ -167,6 +185,9 @@ const STYLE = `
   li:hover, li.active { background: var(--secondary-background-color); }
   li .n { font-family: var(--code-font-family, monospace); font-size: 14px; }
   li .d { font-size: 12px; color: var(--secondary-text-color); }
+  .badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px; font-family: var(--paper-font-body1_-_font-family, sans-serif); vertical-align: middle; background: var(--warning-color, #ffa600); color: #fff; }
+  .badge.error { background: var(--error-color, #db4437); }
+  .audit { margin: 8px 0; }
   button { font: inherit; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; background: var(--primary-color); color: var(--text-primary-color, white); }
   button.flat { background: transparent; color: var(--primary-color); border: 1px solid var(--divider-color); }
   button.danger { background: var(--error-color); }
@@ -291,6 +312,60 @@ class PackageKeeperPanel extends HTMLElement {
     this._render();
   }
 
+  // Vérification de tous les packages (0.7.0)
+  _auditOf(name) {
+    return this._state.overview?.audit?.results?.[name] || null;
+  }
+
+  _auditDate() {
+    const at = this._state.overview?.audit?.checked_at;
+    return at ? new Date(at).toLocaleString(this._hass.language) : "";
+  }
+
+  _badge(name) {
+    const found = this._auditOf(name);
+    if (!found) return null;
+    const error = Boolean(found.errors?.length);
+    return this._el("span", { class: error ? "badge error" : "badge", text: error ? this.t.auditBadgeError : this.t.auditBadgeWarning });
+  }
+
+  async _auditAll() {
+    const s = this._state;
+    s.auditing = true;
+    this._render();
+    try {
+      const r = await this._ws("audit");
+      s.auditMessage = r.ok
+        ? this._fmt(this.t.auditDone, { n: Object.keys(r.results || {}).length, total: r.total ?? (s.overview?.packages || []).length })
+        : (r.error === "no_advisor" ? this.t.auditNoAdvisor : r.error);
+      await this._refresh();
+    } catch (err) {
+      s.auditMessage = err.message;
+    } finally {
+      s.auditing = false;
+      this._render();
+    }
+  }
+
+  _renderAudit() {
+    const t = this.t;
+    const s = this._state;
+    const a = s.overview?.audit;
+    if (!a) return null;
+    const box = this._el("div", { class: "audit" });
+    let line;
+    if (!a.advisor) line = t.auditNoAdvisor;
+    else if (a.checked_at) line = this._fmt(t.auditLast, { date: this._auditDate(), version: a.version, n: Object.keys(a.results || {}).length });
+    else line = t.auditNever;
+    box.append(this._el("div", { class: "muted", text: s.auditMessage || line }));
+    if (a.advisor) {
+      box.append(this._el("div", { class: "bar" }, this._el("button", {
+        class: "flat", disabled: s.auditing || a.running, text: s.auditing ? t.auditRunning : t.auditRun, onclick: () => this._auditAll(),
+      })));
+    }
+    return box;
+  }
+
   _new() {
     if (this._dirty() && !confirm(this.t.unsaved)) return;
     Object.assign(this._state, { current: "", isNew: true, newName: "", text: "", original: "", result: null });
@@ -398,9 +473,22 @@ class PackageKeeperPanel extends HTMLElement {
     return area;
   }
 
+  _renderStoredAudit() {
+    const s = this._state;
+    const found = s.current && !s.isNew ? this._auditOf(s.current) : null;
+    if (!found || s.result) return null;
+    const t = this.t;
+    const a = s.overview.audit;
+    const adv = this._el("div", { class: "msg warn", text: this._fmt(t.auditAdvice, { date: this._auditDate(), version: a.version }) });
+    for (const [key, label] of [["errors", t.adviceErrors], ["warnings", t.adviceWarnings]]) {
+      if (found[key]?.length) adv.append(this._el("pre", { text: `${label} :\n- ${found[key].join("\n- ")}` }));
+    }
+    return adv;
+  }
+
   _renderResult() {
     const r = this._state.result;
-    if (!r) return null;
+    if (!r) return this._renderStoredAudit();
     const t = this.t;
     const box = this._el("div");
     if (r.advice && (r.advice.errors || r.advice.warnings)) {
@@ -475,7 +563,8 @@ class PackageKeeperPanel extends HTMLElement {
         const select = this._el("select", { "aria-label": t.choose });
         select.append(this._el("option", { value: "", text: t.choose }));
         for (const p of shown) {
-          const option = this._el("option", { value: p.name, text: p.description ? `${p.name} — ${p.description}` : p.name });
+          const mark = this._auditOf(p.name) ? (this._auditOf(p.name).errors?.length ? " ⛔" : " ⚠") : "";
+          const option = this._el("option", { value: p.name, text: (p.description ? `${p.name} — ${p.description}` : p.name) + mark });
           if (p.name === s.current) option.selected = true;
           select.append(option);
         }
@@ -495,7 +584,7 @@ class PackageKeeperPanel extends HTMLElement {
         const list = this._el("ul");
         for (const p of items) {
           list.append(this._el("li", { class: p.name === s.current ? "active" : "", onclick: () => this._open(p.name) },
-            this._el("div", { class: "n", text: p.name }),
+            this._el("div", { class: "n", text: p.name }, this._badge(p.name)),
             p.description ? this._el("div", { class: "d", text: p.description }) : null));
         }
         holder.append(list);
@@ -556,7 +645,7 @@ class PackageKeeperPanel extends HTMLElement {
       this._el("h2", { text: t.packages }),
       o ? this._el("div", { class: "muted", text: this._fmt(t.folder, { dir: o.directory }) }) : null,
       this._el("div", { class: "bar" }, this._el("button", { text: t.newPackage, onclick: () => this._new() })));
-    side.append(this._renderList());
+    side.append(this._renderAudit(), this._renderList());
     if (o?.deleted?.length) {
       side.append(this._el("h2", { text: t.deleted }));
       const del = this._el("ul");

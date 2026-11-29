@@ -2,6 +2,17 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.7.0] - 2026-11-29
+
+### Ajouté
+- **Vérification de tous les packages après une mise à jour de Home Assistant.** Chaque package est relu avec `entity_brief.validate` (le même avis que « Vérifier »), sans jamais être modifié.
+  - Programmée : une fois, la nuit qui suit un changement de version, au coucher du soleil + décalage (1 à 8 h, 4 h par défaut). Mode : versions majeures (année.mois, par défaut), toutes les mises à jour, ou jamais. Nouvelle entrée du menu des options : *Vérification nocturne*.
+  - À la demande : bouton « Vérifier tous les packages » (commande WebSocket `package_keeper/audit`, réservée aux administrateurs).
+  - Panneau : badge « à corriger » ou « à moderniser » dans la liste, avis affiché à l'ouverture du package. Un fichier modifié depuis la vérification n'est plus signalé.
+  - Hub SDR : « N à corriger · N à moderniser » sur la carte ; seules les erreurs passent la carte en avertissement.
+  - Erreurs seulement (entité ou action introuvable) : réparation d'information `audit_errors` et notification au téléphone admin, une fois par situation. La réparation disparaît quand plus aucun package signalé n'a d'erreur.
+  - Sans Entity Brief, rien ne tourne ; la vérification reste due et part la première nuit où Entity Brief est installée.
+
 ## [0.6.2] - 2026-11-28
 
 ### Modifié

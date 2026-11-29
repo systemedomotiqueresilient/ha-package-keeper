@@ -31,7 +31,13 @@ from .admin_phone import (
     normalize_target,
     suggest_admin_target,
 )
+from .audit import audit_mode, audit_offset
 from .const import (
+    AUDIT_MODE_ALL,
+    AUDIT_MODE_MAJOR,
+    AUDIT_MODE_OFF,
+    CONF_AUDIT_MODE,
+    CONF_AUDIT_OFFSET,
     CONF_BACKUPS_KEPT,
     CONF_GIT_BRANCH,
     CONF_GIT_DEBOUNCE,
@@ -49,7 +55,9 @@ from .const import (
     GIT_MODE_LOCAL,
     GIT_MODE_OFF,
     GIT_MODE_REMOTE,
+    MAX_AUDIT_OFFSET,
     MAX_GIT_DEBOUNCE,
+    MIN_AUDIT_OFFSET,
     MIN_GIT_DEBOUNCE,
 )
 from .git_sync import (
@@ -93,6 +101,29 @@ def _schema(hass: HomeAssistant, options: dict[str, Any], target: str | None) ->
                     step=1,
                     unit_of_measurement="s",
                     mode=NumberSelectorMode.BOX,
+                )
+            ),
+        }
+    )
+
+
+def _audit_schema(options: dict[str, Any]) -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Required(CONF_AUDIT_MODE, default=audit_mode(options)): SelectSelector(
+                SelectSelectorConfig(
+                    options=[AUDIT_MODE_MAJOR, AUDIT_MODE_ALL, AUDIT_MODE_OFF],
+                    translation_key=CONF_AUDIT_MODE,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
+            vol.Required(CONF_AUDIT_OFFSET, default=audit_offset(options)): NumberSelector(
+                NumberSelectorConfig(
+                    min=MIN_AUDIT_OFFSET,
+                    max=MAX_AUDIT_OFFSET,
+                    step=1,
+                    unit_of_measurement="h",
+                    mode=NumberSelectorMode.SLIDER,
                 )
             ),
         }
@@ -195,7 +226,7 @@ class PackageKeeperOptionsFlow(OptionsFlow):
         mode = entry.options.get(CONF_GIT_MODE, GIT_MODE_OFF)
         return self.async_show_menu(
             step_id="init",
-            menu_options=["general", "git_off", "git_local", "git_remote"],
+            menu_options=["general", "audit", "git_off", "git_local", "git_remote"],
             description_placeholders={"mode": _MODE_LABELS[_lang(self.hass)][mode]},
         )
 
@@ -215,6 +246,14 @@ class PackageKeeperOptionsFlow(OptionsFlow):
             data_schema=_schema(self.hass, self._options, self._target),
             errors=errors,
         )
+
+    async def async_step_audit(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Vérification nocturne des packages après une mise à jour de Home Assistant (0.7.0)."""
+        if user_input is not None:
+            self._options[CONF_AUDIT_MODE] = audit_mode(user_input)
+            self._options[CONF_AUDIT_OFFSET] = audit_offset(user_input)
+            return self._finish(token=None)
+        return self.async_show_form(step_id="audit", data_schema=_audit_schema(self._options))
 
     async def async_step_git_off(
         self, user_input: dict[str, Any] | None = None

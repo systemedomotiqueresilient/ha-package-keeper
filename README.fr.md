@@ -63,6 +63,17 @@ Le panneau **Package Keeper** apparaît dans la barre latérale, pour les admini
    - Avec `!include_dir_named`, Home Assistant nomme un package d'après son fichier **sans le dossier** : `salon/lumieres` et `cuisine/lumieres` s'écraseraient sans erreur. Package Keeper refuse donc un nom déjà porté par un autre fichier, à l'enregistrement d'un nouveau package comme au renommage.
 8. **Rechercher** : le champ au-dessus de la liste filtre par nom et par description. Sur un écran étroit, la liste devient un menu déroulant.
 
+## Vérifier tous les packages après une mise à jour de Home Assistant (0.7.0)
+
+Home Assistant évolue : un package écrit il y a un an peut utiliser une syntaxe ancienne (`service:` au lieu de `action:`, `platform:` dans un déclencheur…) ou citer une entité qui n'existe plus. Package Keeper relit tous vos packages avec **Entity Brief**, le même avis que le bouton *Vérifier* :
+
+- **Quand** : une fois, la nuit qui suit un changement de version de Home Assistant, au **coucher du soleil + 4 heures** (réglable de 1 à 8 heures, l'heure suit donc les saisons). Par défaut pour les versions majeures seulement (`2026.12.0`) ; les correctifs (`2026.12.3`) en option ; ou jamais. Réglage dans les options, *Vérification nocturne*.
+- **À la demande** : le bouton **Vérifier tous les packages**, au-dessus de la liste.
+- **Ce que vous voyez** : un badge sur chaque package concerné (*à corriger* ou *à moderniser*), l'avis d'Entity Brief à son ouverture, et un résumé sur la carte du Hub SDR. Un package modifié depuis n'est plus signalé : son enregistrement donne un avis neuf.
+- **Alertes** : seulement pour les vraies erreurs (entité ou action introuvable) : une réparation d'information et une notification au téléphone admin, une fois par situation. Une syntaxe ancienne fonctionne encore : elle est seulement signalée dans le panneau.
+- **Rien n'est modifié** : Package Keeper lit seulement les fichiers. Pour mettre un package à jour, donnez son contenu et l'avis à votre IA, puis collez sa proposition dans le panneau.
+- Nécessite Entity Brief. Sans elle, rien ne tourne.
+
 ## Synchronisation Git (0.5.0)
 
 Désactivée par défaut, elle se règle dans les options de l'intégration. Chaque modification **acceptée** (après le contrôle de configuration) devient un commit ; une modification annulée ne l'est jamais.

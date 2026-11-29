@@ -159,7 +159,7 @@ async def test_config_flow_prefilled_from_sibling(hass: HomeAssistant, config_di
     # Options : la valeur reste dans entry.data, le capteur suit
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["general", "git_off", "git_local", "git_remote"]
+    assert result["menu_options"] == ["general", "audit", "git_off", "git_local", "git_remote"]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "general"}
     )

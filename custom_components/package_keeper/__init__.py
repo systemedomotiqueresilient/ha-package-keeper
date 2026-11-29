@@ -13,6 +13,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from . import hub_sdr, websocket
+from .audit import PackageAudit
 from .const import (
     DOMAIN,
     FRONTEND_URL,
@@ -41,8 +42,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: PackageKeeperConfigEntry) -> bool:
     manager = PackageManager(hass, entry)
     manager.git = GitSync(hass, entry, manager.async_setup_info)
+    manager.audit = PackageAudit(hass, entry, manager)
     entry.runtime_data = manager
     await manager.git.async_start()
+    await manager.audit.async_start()
     entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await _async_join_hub(hass, entry)
@@ -50,12 +53,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: PackageKeeperConfigEntry
 
 
 async def _async_entry_updated(hass: HomeAssistant, entry: PackageKeeperConfigEntry) -> None:
-    """Réglages Git modifiés : l'entrée est rechargée, la synchronisation repart."""
+    """Réglages Git modifiés : l'entrée est rechargée, la synchronisation repart.
+
+    Sinon, la vérification nocturne reprend avec son nouveau décalage (0.7.0).
+    """
     if entry.runtime_data.git is not None and entry.runtime_data.git.settings_changed(entry):
         hass.config_entries.async_schedule_reload(entry.entry_id)
+        return
+    if entry.runtime_data.audit is not None:
+        entry.runtime_data.audit.async_reschedule()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PackageKeeperConfigEntry) -> bool:
+    if entry.runtime_data.audit is not None:
+        entry.runtime_data.audit.async_stop()
     if entry.runtime_data.git is not None:
         await entry.runtime_data.git.async_stop()
     await hub_sdr.async_unregister_brick(hass, entry)

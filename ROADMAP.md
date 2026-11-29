@@ -1,6 +1,7 @@
 # Feuille de route
 
 ## Fait
+- **0.7.0** : vérification de tous les packages après une mise à jour de Home Assistant (nuit, coucher du soleil + décalage), badges, carte du hub, réparation pour les erreurs.
 - **0.6.0** : brique du Hub SDR (socle hub_sdr 0.1.4), carte d'état dans la vue d'ensemble.
 - **0.5.2** : modifications faites hors Package Keeper commitées sans attendre (inotify, délai réglable de 30 s minimum, relecture de secours).
 - **0.5.1** : options en menu.
@@ -16,11 +17,11 @@
   - recherche dans la liste et menu compact.
 
 ## Pistes
+- **0.8.0 : bouton « Moderniser »** : réécrire la syntaxe ancienne signalée (`service:` → `action:`, `platform:` → `trigger:`, clés au pluriel…) ligne à ligne, sans repasser par un parseur YAML, pour garder les commentaires. Même contrôle et même retour arrière qu'un enregistrement. D'ici là, l'IA corrige à partir du contenu et de l'avis.
 - **Git en SSH** (clé et hôtes connus), si le HTTPS avec jeton ne suffit pas.
 - **Historique Git dans le panneau** : afficher les derniers commits d'un package à côté de ses sauvegardes.
 - **Actions inconnues** : vérifier, sans bloquer, que les actions appelées existent. Il faut tenir compte de celles que le package crée lui-même, comme ses scripts.
 - **Comparer deux versions** : afficher les différences avant de restaurer une sauvegarde ou d'enregistrer.
-- **Détecter les packages cassés** : signaler dans la liste ceux qui citent des entités qui n'existent plus, comme le fait la section `packages` d'Entity Inventory.
 - **Mode `include_dir_merge_named`** : vérifier que le fichier commence bien par le nom du package.
 - **Deferred Restart** : proposer un redémarrage différé quand un package l'exige, si l'intégration est installée.
 - **Soumission à hacs/default** quand la version sera stabilisée. Mathieu soumet la PR depuis son compte.

@@ -63,6 +63,17 @@ The **Package Keeper** panel appears in the sidebar, for administrators only. If
    - With `!include_dir_named`, Home Assistant names a package after its file **without the folder**: `living_room/lights` and `kitchen/lights` would silently overwrite each other. Package Keeper therefore refuses a name already used by another file, both when saving a new package and when renaming.
 8. **Search**: the field above the list filters by name and description. On a narrow screen, the list becomes a drop-down menu.
 
+## Checking all packages after a Home Assistant update (0.7.0)
+
+Home Assistant keeps evolving: a package written a year ago may use an old syntax (`service:` instead of `action:`, `platform:` in a trigger…) or refer to an entity that no longer exists. Package Keeper reads all your packages again with **Entity Brief**, the same advice as the *Check* button:
+
+- **When**: once, the night after Home Assistant changes version, at **sunset + 4 hours** (adjustable from 1 to 8 hours, so the time follows the seasons). By default, only for major releases (`2026.12.0`); fixes (`2026.12.3`) as an option; or never. Set in the options, *Nightly check*.
+- **On demand**: the **Check all packages** button, above the list.
+- **What you see**: a badge on each package concerned (*to fix* or *to modernise*), Entity Brief's advice when you open it, and a summary on the Hub SDR card. A package changed afterwards is no longer flagged: saving it gives fresh advice.
+- **Alerts**: only for real errors (missing entity or action): an information repair and a notification on the admin phone, once per situation. An old syntax still works: it is only flagged in the panel.
+- **Nothing is changed**: Package Keeper only reads the files. To update a package, give its content and the advice to your AI, then paste its proposal in the panel.
+- Requires Entity Brief. Without it, nothing runs.
+
 ## Git synchronisation (0.5.0)
 
 Off by default, it is set in the integration options. Every **accepted** change (after the configuration check) becomes a commit; a cancelled change never does.

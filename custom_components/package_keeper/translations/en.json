@@ -32,6 +32,7 @@
         "description": "Current Git synchronisation: {mode}.\n\nLocal: every accepted change is committed in /config/.package_keeper/git. Remote: it is also pushed to a PRIVATE repository (GitHub, Gitea, Forgejo, GitLab) or to a local repository under /share or /media. Requires git, included in the official Home Assistant image.",
         "menu_options": {
           "general": "General settings (admin phone, notifications, backups)",
+          "audit": "Nightly check of the packages after a Home Assistant update",
           "git_off": "Git: off",
           "git_local": "Git: local repository only",
           "git_remote": "Git: local + remote repository (next screen)"
@@ -67,6 +68,18 @@
           "git_branch": "Branch Package Keeper pushes to, e.g. main.",
           "git_username": "Account name used with the token (any value works for GitHub).",
           "git_token": "Token limited to this repository, with read and write access to its contents. Leave empty to keep the token already saved. It is never displayed again."
+        }
+      },
+      "audit": {
+        "title": "Nightly check",
+        "description": "After a Home Assistant update, Package Keeper reads every package again with Entity Brief (the same advice as the “Check” button), once, the following night. It changes no file: the packages concerned are flagged in the panel. A missing entity or action also raises a repair and a notification on the admin phone; an old syntax, which still works, is only flagged in the panel. Requires Entity Brief.",
+        "data": {
+          "audit_mode": "Check after",
+          "audit_offset": "Run time: sunset +"
+        },
+        "data_description": {
+          "audit_mode": "A major release comes out every month (2026.12.0); fixes (2026.12.1, 2026.12.2…) follow during the month.",
+          "audit_offset": "Hours after sunset, from 1 to 8 (4 by default). The time follows the seasons."
         }
       }
     },
@@ -121,6 +134,19 @@
             "description": "{description}"
           }
         }
+      }
+    },
+    "audit_errors": {
+      "title": "Packages to review since Home Assistant {version}",
+      "description": "{count} package(s) refer to a missing entity or action: {files}.\n\nOpen the Package Keeper panel: the packages concerned carry a badge, and Entity Brief's advice is shown when you open them. To fix them, you can give the file content and this advice to your AI, then save its proposal in the panel.\n\nPackage Keeper changes nothing by itself. This repair goes away as soon as the packages concerned are changed or no longer report an error."
+    }
+  },
+  "selector": {
+    "audit_mode": {
+      "options": {
+        "major": "each new major release (year.month)",
+        "all": "every update, fixes included",
+        "off": "never (“Check all packages” button only)"
       }
     }
   }
