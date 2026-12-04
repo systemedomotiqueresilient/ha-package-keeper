@@ -1,0 +1,135 @@
+# Integration quality scale self-assessment (https://www.home-assistant.io/docs/quality_scale)
+# Package Keeper is a custom integration: this file is not graded by Home Assistant. It records,
+# rule by rule, what is done, what does not apply and why, and what is still to do.
+# Same format as core integrations; checked by tests/test_quality_scale.py.
+# Target: silver. Shared modules copied from ha-sdr (admin_phone.py, hub_sdr/) are tested there.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: No service actions. The panel uses WebSocket commands, all registered in async_setup and reserved for administrators.
+  appropriate-polling:
+    status: done
+    comment: Changes are detected by inotify; only when inotify is unavailable are files read again, every 15 minutes. Failed Git pushes are retried every 15 minutes.
+  brands:
+    status: done
+    comment: Local brand images in custom_components/package_keeper/brand.
+  common-modules:
+    status: exempt
+    comment: No coordinator and no shared entity base class; the two sensors share only a DeviceInfo helper.
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency:
+    status: exempt
+    comment: No Python requirement. Git synchronisation uses the git binary shipped in the official Home Assistant images; without it the Git sensor is unavailable and the rest works.
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no automation conditions.
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no automation triggers.
+  docs-actions:
+    status: exempt
+    comment: The integration provides no service actions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions:
+    status: done
+    comment: README, "Removal".
+  entity-event-setup:
+    status: done
+    comment: Dispatcher signals are connected in async_added_to_hass.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure:
+    status: done
+    comment: A remote Git repository is checked when configured (address, token, and that it is private; public repositories are always refused).
+  test-before-setup:
+    status: exempt
+    comment: Saving packages must never depend on a remote. An unreachable Git remote is reported by the Git sensor and retried, while the panel stays usable.
+  unique-config-entry:
+    status: done
+    comment: single_config_entry in manifest.json.
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: No service actions. WebSocket commands return explicit error codes, translated in the panel.
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: done
+    comment: README, "Configuration" table.
+  docs-installation-parameters:
+    status: done
+    comment: README, "Configuration" table (same settings at setup and in the options).
+  entity-unavailable:
+    status: done
+    comment: The Git sensor is unavailable when git is missing; a remote failure is an explicit "error" state with its cause.
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: One INFO line when Git synchronisation fails, one when it recovers; retries do not log again.
+  parallel-updates: done
+  reauthentication-flow:
+    status: done
+    comment: A refused Git token starts a reauthentication flow that asks only for a new token.
+  test-coverage:
+    status: done
+    comment: Above 95 % for the integration's own code (.coveragerc, fail_under); copied shared modules are tested in ha-sdr.
+
+  # Gold
+  devices:
+    status: done
+    comment: One service device groups the sensors.
+  diagnostics: todo
+  discovery:
+    status: exempt
+    comment: Nothing to discover; the integration works on the local packages folder.
+  discovery-update-info:
+    status: exempt
+    comment: Nothing to discover, so no discovery information to update.
+  docs-data-update:
+    status: done
+    comment: README, "Git synchronisation" (when changes are detected and committed).
+  docs-examples: todo
+  docs-known-limitations: todo
+  docs-supported-devices:
+    status: exempt
+    comment: No device support; the integration manages YAML package files.
+  docs-supported-functions: done
+  docs-troubleshooting: todo
+  docs-use-cases:
+    status: done
+    comment: README, "What Package Keeper does, and never does".
+  dynamic-devices:
+    status: exempt
+    comment: No external devices; the only device is the integration service itself.
+  entity-category: done
+  entity-device-class:
+    status: done
+    comment: The Git sensor uses the enum device class; no device class matches the admin phone target.
+  entity-disabled-by-default:
+    status: exempt
+    comment: The admin phone sensor is read by the other SDR integrations and must stay enabled; the Git sensor is the only status display of the synchronisation.
+  entity-translations: done
+  exception-translations: todo
+  icon-translations: done
+  reconfiguration-flow:
+    status: exempt
+    comment: Every setting, including the Git remote, can be changed in the options flow menu.
+  repair-issues:
+    status: done
+    comment: Non-empty or public Git repository, packages with errors after a Home Assistant update, Hub SDR grouping.
+  stale-devices:
+    status: exempt
+    comment: A single service device, removed with the config entry.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No Python dependency; git runs through asyncio subprocesses.
+  inject-websession:
+    status: done
+    comment: Repository visibility checks use Home Assistant's shared aiohttp session.
+  strict-typing: todo

@@ -16,13 +16,25 @@
           "backups_kept": "Au-delà, les versions les plus anciennes sont supprimées. Les sauvegardes sont rangées dans /config/.package_keeper/backups.",
           "git_debounce": "Utilisé seulement si la synchronisation Git est active. Une modification faite par Samba, File Editor ou un autre éditeur est commitée après ce nombre de secondes sans nouvelle écriture. 30 secondes minimum, sans possibilité de descendre plus bas : un éditeur enregistre souvent un fichier en plusieurs étapes, et chaque contrôle relit tous les packages ; un délai plus court donnerait plusieurs commits pour une seule modification, et un programme qui réécrit un fichier en continu ferait tourner Git en boucle, avec une charge processeur inutile."
         }
+      },
+      "reauth_confirm": {
+        "title": "Jeton Git refusé",
+        "description": "Le dépôt {url} refuse le jeton enregistré : il a sans doute expiré ou été révoqué. Les commits sont gardés et partiront dès qu'un jeton valide sera saisi.\n\nCréez un jeton limité à ce seul dépôt (contenu en lecture et écriture), puis collez-le ici.",
+        "data": {
+          "git_token": "Nouveau jeton d'accès"
+        }
       }
     },
     "error": {
-      "invalid_target": "Indiquez un service ou une entité notify, par exemple notify.mobile_app_mon_telephone."
+      "invalid_target": "Indiquez un service ou une entité notify, par exemple notify.mobile_app_mon_telephone.",
+      "public_repo": "Ce dépôt est public : refusé. Rendez-le privé ou choisissez-en un autre.",
+      "visibility_unknown": "Package Keeper ne peut pas vérifier que ce dépôt est privé (hébergeur inconnu) : refusé. Pris en charge : GitHub, Gitea, Forgejo, GitLab.",
+      "auth_failed": "Accès refusé : vérifiez le jeton et ses droits sur ce dépôt.",
+      "unreachable": "L'hébergeur est injoignable."
     },
     "abort": {
-      "single_instance_allowed": "Package Keeper est déjà configuré."
+      "single_instance_allowed": "Package Keeper est déjà configuré.",
+      "reauth_successful": "Jeton enregistré : la synchronisation Git repart."
     }
   },
   "options": {

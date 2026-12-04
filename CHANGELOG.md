@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.7.1] - 2026-12-04
+
+### Ajouté
+- **Réauthentification** : un jeton Git refusé (expiré ou révoqué) ouvre la réauthentification de Home Assistant, qui ne demande que le nouveau jeton. Les commits en attente repartent ensuite d'eux-mêmes.
+- **Barème de qualité de Home Assistant** : auto-évaluation `quality_scale.yaml`, niveau argent atteint. Vérificateur commun `tools/iqs_check.py` (ha-sdr quality_scale 1.1.0, copié tel quel, empreinte vérifiée) en test et en CI ; couverture de tests ≥ 95 % du code propre à l'intégration exigée en CI (`.coveragerc`).
+- **Socle `hub_sdr` 0.3.0** (ha-sdr `b55304c`, empreintes vérifiées par un test) : page **Compléments** de Package Keeper (Entity Brief, non requise), et l'application Companion proposée par le hub lui-même (QR code, liens des stores).
+
+### Modifié
+- **Journal** : une seule ligne quand la synchronisation Git échoue, une quand elle repart, plus une par nouvel essai.
+- **Alignement sur les règles du Marketplace** : plus de `strings.json` (traductions complètes dans `translations/en.json` et `fr.json`) ; version minimale de Home Assistant **2026.3.0** (`hacs.json`) ; README : section Installation (Marketplace, puis HACS avant 2026.11) masquée dans le Marketplace par les marqueurs `ha-marketplace:exclude`, tableau complet des réglages dans une section « Configuration », nouvelle section « Désinstallation ».
+- `PARALLEL_UPDATES` déclaré sur les capteurs.
+- Catégories du Marketplace : `computers_network.cloud_developer_tools` (principale), puis `ai_voice`, pour apparaître aussi à côté d'Entity Brief dans « IA et voix ».
+
 ## [0.7.0] - 2026-11-29
 
 ### Ajouté

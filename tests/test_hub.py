@@ -20,17 +20,19 @@ from custom_components.package_keeper.websocket import hub_status
 
 ROOT = Path(__file__).parents[1] / "custom_components" / DOMAIN
 
-# hub_sdr 0.1.4 (ha-sdr 934839f), empreintes de CHANGELOG_hub_sdr.md
+# hub_sdr 0.3.0 (ha-sdr b55304c), empreintes de CHANGELOG_hub_sdr.md
 HUB_FILES = {
-    "hub_sdr/__init__.py": "9395d68db7cbcb7875b4566b84e874feadbe3706f11492077ec238472e4c15ee",
-    "hub_sdr/www/hub-sdr-panel.js": "daabbeba82259c104e96f748ac85c4a279ab35790a2c47161005489611fbdfd8",
-    "hub_sdr/www/grouping_fr.svg": "47788cb143b3434ccc15c3f7e42520d47d412c01f0b2dc2b4395cf2cf79b9c90",
-    "hub_sdr/www/grouping_en.svg": "e962d665bdbd39ca515a897b3ac74aa5a7225ce90db87662ff58dabb125a3f09",
+    "hub_sdr/__init__.py": "57e76ac18bb5913da01bdf6d8ea7c943a27443eea78069e5253e5a8873fbb99e",
+    "hub_sdr/www/hub-sdr-panel.js": "76e541bf05d2cb5162ae5d09c26d599e4449c522dea5737c7b166136fdf00d15",
+    "hub_sdr/www/companion.html": "34a03df7f14f3a1c7012d75d4c8a8857b5bda600e9a925ba615c0478b2f92c8f",
+    "hub_sdr/www/qrcode-generator.mjs": "ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0",
+    "hub_sdr/www/grouping_fr.svg": "74a5ad2ea72f034fab66413fbbc14d3c2fa5b440c8b547b45f6f84e7e2e1b121",
+    "hub_sdr/www/grouping_en.svg": "7fbb14efa8b897d9a44223e24ed16af3aa63292776762a6c958fafb42ab2e4ac",
 }
 
 
 def test_hub_copy_identical() -> None:
-    assert hub_sdr.HUB_CORE_VERSION == "0.1.4"
+    assert hub_sdr.HUB_CORE_VERSION == "0.3.0"
     for name, digest in HUB_FILES.items():
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
 
@@ -95,3 +97,14 @@ async def test_repairs_delegate_to_hub(hass: HomeAssistant) -> None:
     flow = await async_create_fix_flow(hass, "autre_chose", None)
     assert flow is not None  # flow de confirmation générique
     assert await hub_sdr.async_create_fix_flow(hass, "autre_chose", None) is None
+
+
+async def test_complements(hass: HomeAssistant, config_dir: Path) -> None:
+    """0.7.0 : page « Compléments » du hub (socle 0.2.x)."""
+    await _setup(hass)
+    brick = hass.data[hub_sdr.DATA_KEY]["bricks"][DOMAIN]
+    complements = {c["id"]: c for c in brick["complements"]}
+    assert set(complements) == {"entity_brief"}
+    assert complements["entity_brief"]["repository"] == "systemedomotiqueresilient/ha-entity-brief"
+    assert not any(c.get("required") for c in complements.values())
+    assert "sun" not in {c.get("domain") for c in complements.values()}

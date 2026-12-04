@@ -83,6 +83,29 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return entry.version <= 1
 
 
+# Page « Compléments » du Hub SDR (socle 0.2.0). Aucun n'est requis : Package Keeper
+# enregistre et contrôle les packages sans eux. Pas de « Soleil » : l'heure du coucher
+# du soleil vient de la position réglée dans Home Assistant, pas de l'entité sun.sun.
+# L'application Companion (téléphone admin) est proposée par le hub lui-même.
+COMPLEMENTS: list[dict] = [
+    {
+        "id": "entity_brief",
+        "section": {"fr": "Avis sur les packages", "en": "Package advice"},
+        "name": "Entity Brief",
+        "description": {
+            "fr": "Donne son avis sur les entités, les actions et la syntaxe d'un package "
+            "(bouton « Vérifier »). Nécessaire pour la vérification de tous les packages "
+            "après une mise à jour de Home Assistant.",
+            "en": "Gives its advice on a package's entities, actions and syntax (“Check” "
+            "button). Needed to check all packages after a Home Assistant update.",
+        },
+        "required": False,
+        "domain": "entity_brief",
+        "repository": "systemedomotiqueresilient/ha-entity-brief",
+    },
+]
+
+
 async def _async_join_hub(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Page de Package Keeper, posée par le Hub SDR (0.6.0).
 
@@ -116,5 +139,6 @@ async def _async_join_hub(hass: HomeAssistant, entry: ConfigEntry) -> None:
             "api": "package_keeper_api v1",
             "substack_url": SUBSTACK_URL,
             "version": VERSION,
+            "complements": COMPLEMENTS,
         },
     )

@@ -682,6 +682,8 @@ class GitSync:
     def _set(self, status: str, error: str | None = None) -> None:
         if status == STATUS_OK and self.pending:
             status = STATUS_PENDING
+        if self.status == STATUS_ERROR and status in (STATUS_OK, STATUS_PENDING):
+            _LOGGER.info("Synchronisation Git rétablie")
         self.status, self.error = status, error
         if status in (STATUS_OK, STATUS_PENDING) and self._state.get("alerted"):
             self._state["alerted"] = []
@@ -692,9 +694,14 @@ class GitSync:
         if self.status == STATUS_PAUSED:
             async_dispatcher_send(self.hass, SIGNAL_GIT_UPDATED)
             return
-        _LOGGER.info("Synchronisation Git : %s", err)  # attendu (réseau, jeton) : pas un bug
+        if (self.status, self.error) != (STATUS_ERROR, err.code):
+            # Une seule ligne par panne, pas une par nouvel essai (attendu : réseau, jeton)
+            _LOGGER.info("Synchronisation Git : %s", err)
         self._set(STATUS_ERROR, err.code)
         self._phone_once("error", err.code)
+        if err.code == "auth_failed" and self.remote:
+            # Jeton expiré ou révoqué : Home Assistant propose de le ressaisir (réauthentification)
+            self.entry.async_start_reauth(self.hass)
 
     def _pause(self, reason: str) -> None:
         self._set(STATUS_PAUSED, reason)

@@ -36,13 +36,35 @@ As long as packages are not enabled, the panel shows these same instructions.
 
 ## Installation
 
-With HACS (custom repository): add `https://github.com/systemedomotiqueresilient/ha-package-keeper`, category *Integration*, install, restart, then add the **Package Keeper** integration.
+<!-- ha-marketplace:exclude-start -->
+### Marketplace (Home Assistant 2026.11+)
+
+*Settings → Marketplace* → search for **Package Keeper** → Install.
+
+Until the integration is in the catalog: *Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-package-keeper` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access).
+
+### HACS (before 2026.11)
+
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-package-keeper&category=integration)
+
+Or *HACS → ⋮ → Custom repositories* → the repository URL, type **Integration**, install, then restart.
+<!-- ha-marketplace:exclude-end -->
+
+Then *Settings → Devices & services → Add integration → Package Keeper*.
+
+## Configuration
 
 | Option | Default | Effect |
 |---|---|---|
 | Admin phone | pre-filled if another SDR integration already has one | `notify.mobile_app_*` service or `notify.*` entity notified of changes |
 | Notify every change | yes | a notification for each save, deletion or restore (an automatic rollback is always notified) |
 | Backups kept per package | 10 | older versions are deleted beyond this number |
+| Delay before committing outside changes (Git) | 30 s | quiet delay before a change made with Samba or File Editor is committed; 30 s minimum |
+| Nightly check: check after | each major release | when to read all packages again: each major release, every update, or never |
+| Nightly check: run time | sunset + 4 h | from 1 to 8 hours after sunset |
+| Git: off / local / local + remote | off | see *Git synchronisation*; the remote screen asks for the repository address, the branch, the user name and a token |
+
+Each line is in *Settings → Devices & services → Package Keeper → Configure*: general settings, nightly check, Git.
 
 ## Usage
 
@@ -94,6 +116,12 @@ Like Entity Brief, Sentinel Report, Deferred Restart and Partition Map, Package 
 
 - **At installation**, the field is pre-filled with the phone already chosen in another SDR integration. Package Keeper reads that value without ever modifying the other integration.
 - **The value is copied** into Package Keeper: it stays valid if the other integration is removed.
+
+## Removal
+
+1. *Settings → Devices & services → Package Keeper → ⋮ → Delete*. The panel, the sensors and Package Keeper's repairs disappear.
+2. Uninstall it from the Marketplace (or delete `custom_components/package_keeper`), then restart Home Assistant.
+3. **Your packages stay where they are**, in the packages folder, and keep working: Package Keeper never owned them. Delete `/config/.package_keeper` if you no longer need the backups and the Git mirror. The `packages:` line in `configuration.yaml` is yours: Package Keeper never touched it.
 
 ## Development
 

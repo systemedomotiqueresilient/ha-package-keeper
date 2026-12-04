@@ -10,7 +10,8 @@
     "script"
   ],
   "categories": [
-    "computers_network.cloud_developer_tools"
+    "computers_network.cloud_developer_tools",
+    "ai_voice"
   ],
   "codeowners": [
     "@systemedomotiqueresilient"
@@ -26,5 +27,5 @@
   "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-package-keeper/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.7.0"
+  "version": "0.7.1"
 }

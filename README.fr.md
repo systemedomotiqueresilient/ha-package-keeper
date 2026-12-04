@@ -36,13 +36,35 @@ Tant que les packages ne sont pas activés, le panneau affiche ces mêmes instru
 
 ## Installation
 
-Avec HACS (dépôt personnalisé) : ajoutez `https://github.com/systemedomotiqueresilient/ha-package-keeper`, catégorie *Intégration*, installez, redémarrez, puis ajoutez l'intégration **Package Keeper**.
+<!-- ha-marketplace:exclude-start -->
+### Marketplace (Home Assistant 2026.11 et plus)
+
+*Paramètres → Marketplace* → rechercher **Package Keeper** → Installer.
+
+Tant que l'intégration n'est pas encore au catalogue : *Paramètres → Marketplace* → **Ajouter grâce à un lien** (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-package-keeper` → Ajouter. Le Marketplace demande de connecter un compte GitHub pour ajouter un dépôt personnalisé (sans accès à vos dépôts privés ni droit d'écriture).
+
+### HACS (avant 2026.11)
+
+[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-package-keeper&category=integration)
+
+Ou *HACS → ⋮ → Dépôts personnalisés* → l'URL du dépôt, type **Intégration**, installer, puis redémarrer.
+<!-- ha-marketplace:exclude-end -->
+
+Ajoutez ensuite l'intégration : *Paramètres → Appareils et services → Ajouter une intégration → Package Keeper*.
+
+## Configuration
 
 | Option | Défaut | Effet |
 |---|---|---|
 | Téléphone admin | prérempli si une autre intégration SDR en a déjà un | service `notify.mobile_app_*` ou entité `notify.*` prévenu en cas de modification |
 | Prévenir à chaque modification | oui | une notification à chaque enregistrement, suppression ou restauration (un retour arrière automatique est toujours signalé) |
 | Sauvegardes conservées par package | 10 | au-delà, les versions les plus anciennes sont supprimées |
+| Délai avant de commiter les modifications faites ailleurs (Git) | 30 s | temps de calme avant de commiter une modification faite par Samba ou File Editor ; 30 s minimum |
+| Vérification nocturne : vérifier après | chaque version majeure | quand relire tous les packages : chaque version majeure, chaque mise à jour, ou jamais |
+| Vérification nocturne : heure de passage | coucher du soleil + 4 h | de 1 à 8 heures après le coucher du soleil |
+| Git : désactivée / locale / locale + distante | désactivée | voir *Synchronisation Git* ; l'écran distant demande l'adresse du dépôt, la branche, le nom d'utilisateur et un jeton |
+
+Chaque réglage est dans *Paramètres → Appareils et services → Package Keeper → Configurer* : réglages généraux, vérification nocturne, Git.
 
 ## Utilisation
 
@@ -94,6 +116,12 @@ Comme Entity Brief, Sentinel Report, Deferred Restart et Partition Map, Package 
 
 - **À l'installation**, le champ est prérempli avec le téléphone déjà choisi dans une autre intégration SDR. Package Keeper lit cette valeur sans jamais modifier l'autre intégration.
 - **La valeur est copiée** dans Package Keeper : elle reste valable si l'autre intégration est supprimée.
+
+## Désinstallation
+
+1. *Paramètres → Appareils et services → Package Keeper → ⋮ → Supprimer*. Le panneau, les capteurs et les réparations de Package Keeper disparaissent.
+2. Désinstallez-le depuis le Marketplace (ou supprimez `custom_components/package_keeper`), puis redémarrez Home Assistant.
+3. **Vos packages restent en place**, dans le dossier des packages, et continuent de fonctionner : Package Keeper ne se les est jamais appropriés. Supprimez `/config/.package_keeper` si vous n'avez plus besoin des sauvegardes ni du miroir Git. La ligne `packages:` de `configuration.yaml` est la vôtre : Package Keeper n'y a jamais touché.
 
 ## Développement
 

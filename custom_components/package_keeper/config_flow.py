@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 from homeassistant.config_entries import (
@@ -179,6 +180,48 @@ class PackageKeeperConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="user", data_schema=_schema(self.hass, {}, None), errors=errors
+        )
+
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
+        """Jeton Git refusé (expiré ou révoqué) : le ressaisir, sans refaire les réglages."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        entry = self._get_reauth_entry()
+        options = entry.options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            token = (user_input.get(CONF_GIT_TOKEN) or "").strip()
+            try:
+                visibility = await async_visibility(
+                    self.hass,
+                    options.get(CONF_GIT_URL, ""),
+                    options.get(CONF_GIT_USERNAME, DEFAULT_GIT_USERNAME),
+                    token,
+                )
+                if visibility == "public":
+                    raise GitError("public_repo")
+                if visibility == "unknown":
+                    raise GitError("visibility_unknown")
+            except GitError as err:
+                errors["base"] = err.code
+            else:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_GIT_TOKEN: token}
+                )
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_GIT_TOKEN): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    )
+                }
+            ),
+            errors=errors,
+            description_placeholders={"url": options.get(CONF_GIT_URL, "")},
         )
 
     @staticmethod

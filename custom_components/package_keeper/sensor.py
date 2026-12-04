@@ -28,6 +28,9 @@ async def async_setup_entry(
     async_add_entities([AdminPhoneSensor(entry), GitSyncSensor(entry)])
 
 
+# Capteurs mis à jour par l'intégration elle-même (signal), sans appel extérieur
+PARALLEL_UPDATES = 0
+
 def _device(entry: ConfigEntry) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},

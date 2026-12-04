@@ -27,6 +27,12 @@ Intégration Home Assistant (domaine `package_keeper`). Elle enregistre les pack
 - La page n'est plus enregistrée par `panel_custom` : c'est le hub qui la pose à `/package-keeper` (`async_register_brick` dans `__init__.py`). En mode intégré (`hub.embedded`), pas de barre de titre ; le rechargement après mise à jour est géré par le hub.
 - `config_panel` reste False (Package Keeper a un options flow).
 
+## Barème de qualité (`quality_scale.yaml`)
+- Auto-évaluation selon le barème de qualité de Home Assistant, **niveau argent** visé. Chaque règle : `done`, `exempt` avec une raison vérifiable, ou `todo`. Aucune règle bronze ou argent ne doit rester `todo` (test `tests/test_quality_scale.py`).
+- Toute évolution qui touche une règle met le fichier à jour dans le même commit. Une affirmation qu'on peut contester doit pouvoir être prouvée par le code ou un test.
+- Vérification des règles automatisables avec les validateurs de hassfest : outil `quality_scale/iqs_check.py` de ha-sdr.
+- Couverture ≥ 95 % du code propre (`.coveragerc`, hors modules copiés de ha-sdr), exigée en CI.
+
 ## Versions
 La version doit être identique dans `manifest.json`, `const.py` (`VERSION`), `VERSION` et `PANEL_VERSION` en tête de `frontend/package-keeper-panel.js` (sinon le panneau se croit périmé et recharge la page). Un test le vérifie. Il faut aussi tenir à jour `CHANGELOG.md` et `ROADMAP.md`.
 
