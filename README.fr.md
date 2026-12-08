@@ -39,9 +39,9 @@ Tant que les packages ne sont pas activés, le panneau affiche ces mêmes instru
 <!-- ha-marketplace:exclude-start -->
 ### Marketplace (Home Assistant 2026.11 et plus)
 
-*Paramètres → Marketplace* → rechercher **Package Keeper** → Installer.
+Package Keeper est un **dépôt personnalisé** : il n'est pas, et ne sera pas, au catalogue par défaut, qui n'accepte pas les intégrations qui écrivent du YAML de l'utilisateur (packages compris).
 
-Tant que l'intégration n'est pas encore au catalogue : *Paramètres → Marketplace* → **Ajouter grâce à un lien** (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-package-keeper` → Ajouter. Le Marketplace demande de connecter un compte GitHub pour ajouter un dépôt personnalisé (sans accès à vos dépôts privés ni droit d'écriture).
+*Paramètres → Marketplace* → **Ajouter grâce à un lien** (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-package-keeper` → Ajouter. Le Marketplace demande de connecter un compte GitHub pour ajouter un dépôt personnalisé (sans accès à vos dépôts privés ni droit d'écriture).
 
 ### HACS (avant 2026.11)
 

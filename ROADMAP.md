@@ -24,4 +24,4 @@
 - **Comparer deux versions** : afficher les différences avant de restaurer une sauvegarde ou d'enregistrer.
 - **Mode `include_dir_merge_named`** : vérifier que le fichier commence bien par le nom du package.
 - **Deferred Restart** : proposer un redémarrage différé quand un package l'exige, si l'intégration est installée.
-- **Soumission à hacs/default** quand la version sera stabilisée. Mathieu soumet la PR depuis son compte.
+- ~~Soumission à hacs/default~~ : demande #15327 refusée le 2026-12-08 sur le principe (le catalogue n'accepte aucune intégration qui écrit du YAML utilisateur, packages compris). Package Keeper reste un dépôt personnalisé, sans gel de ses évolutions.

@@ -39,9 +39,9 @@ As long as packages are not enabled, the panel shows these same instructions.
 <!-- ha-marketplace:exclude-start -->
 ### Marketplace (Home Assistant 2026.11+)
 
-*Settings → Marketplace* → search for **Package Keeper** → Install.
+Package Keeper is a **custom repository**: it is not, and will not be, in the default catalog, which does not accept integrations that write user YAML (packages included).
 
-Until the integration is in the catalog: *Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-package-keeper` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access).
+*Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-package-keeper` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access).
 
 ### HACS (before 2026.11)
 

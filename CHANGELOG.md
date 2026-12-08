@@ -2,7 +2,7 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
-## [0.7.1] - 2026-12-04
+## [0.7.1] - 2026-12-08
 
 ### Ajouté
 - **Réauthentification** : un jeton Git refusé (expiré ou révoqué) ouvre la réauthentification de Home Assistant, qui ne demande que le nouveau jeton. Les commits en attente repartent ensuite d'eux-mêmes.
@@ -12,6 +12,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 ### Modifié
 - **Journal** : une seule ligne quand la synchronisation Git échoue, une quand elle repart, plus une par nouvel essai.
 - **Alignement sur les règles du Marketplace** : plus de `strings.json` (traductions complètes dans `translations/en.json` et `fr.json`) ; version minimale de Home Assistant **2026.3.0** (`hacs.json`) ; README : section Installation (Marketplace, puis HACS avant 2026.11) masquée dans le Marketplace par les marqueurs `ha-marketplace:exclude`, tableau complet des réglages dans une section « Configuration », nouvelle section « Désinstallation ».
+- **Dépôt personnalisé** : le catalogue par défaut n'accepte pas les intégrations qui écrivent du YAML de l'utilisateur (demande #15327, refusée sur le principe le 2026-12-08). Le README l'indique et ne présente plus que l'installation par lien (Marketplace) ou par HACS.
 - `PARALLEL_UPDATES` déclaré sur les capteurs.
 - Catégories du Marketplace : `computers_network.cloud_developer_tools` (principale), puis `ai_voice`, pour apparaître aussi à côté d'Entity Brief dans « IA et voix ».
 
