@@ -93,6 +93,7 @@ async def test_ws_refused_to_non_admin(
         {"type": f"{DOMAIN}/overview"},
         {"type": f"{DOMAIN}/save", "name": "x", "text": GOOD},
         {"type": f"{DOMAIN}/delete", "name": "x", "confirm": True},
+        {"type": f"{DOMAIN}/modernize", "text": GOOD},
     ):
         await client.send_json_auto_id(msg)
         reply = await client.receive_json()

@@ -2,6 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.8.0] - 2026-12-17
+
+### Ajouté
+- **Bouton « Moderniser »** dans la barre de l'éditeur : réécrit la syntaxe ancienne signalée par l'avis d'Entity Brief (badge « à moderniser » de la vérification nocturne) :
+  - `service:` → `action:` dans une étape d'action (listes `action`, `actions`, `sequence`, `then`, `else`, `default`, `parallel`, et actions des entités template ou Wake on LAN : `turn_on`, `turn_off`, `press`…) ;
+  - `platform:` → `trigger:` dans un déclencheur (listes `trigger`, `triggers`, `wait_for_trigger`) ;
+  - `trigger:`, `condition:`, `action:` en liste → `triggers:`, `conditions:`, `actions:` dans une automatisation ou une entité template à déclencheurs, sans jamais créer de clé en double.
+- **Rien n'est écrit** : la commande WebSocket `package_keeper/modernize` (réservée aux administrateurs) renvoie le texte réécrit et la liste des lignes changées. Le panneau le place dans l'éditeur, non enregistré, avec un bouton « Annuler la modernisation » ; l'enregistrement passe ensuite par le contrôle et le retour arrière habituels.
+- **Réécriture sur place** : seule la clé change, à sa position exacte (tirée de l'arbre YAML, pas d'une recherche de texte) ; commentaires, guillemets, indentation et ordre des clés sont gardés. Le `platform:` d'un capteur ou un `service:` dans `data:` ne sont jamais touchés. Le texte obtenu est relu et comparé à l'original : s'il diffère sur autre chose que les clés renommées, rien n'est proposé (erreur `modernize_failed`).
+
+### Modifié
+- Mêmes règles de contexte que l'avis d'Entity Brief 0.12.4 : un package marqué « à moderniser » est un package que le bouton sait réécrire. Vérifié sur un jeu réel de 41 packages : 14 signalés, 14 réécrits, plus aucun signalement après. Avec une Entity Brief plus ancienne, des packages qui ne citent que des plateformes (`platform: derivative`…) peuvent encore être marqués à tort ; « Moderniser » répond alors « Rien à moderniser ».
+- Conseil de l'avis enregistré par la vérification nocturne : pour une syntaxe ancienne, il renvoie vers « Moderniser » ; l'IA reste la voie pour une vraie erreur.
+
 ## [0.7.2] - 2026-12-17
 
 ### Modifié

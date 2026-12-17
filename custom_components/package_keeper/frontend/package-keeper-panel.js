@@ -3,7 +3,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.7.2";
+const PANEL_VERSION = "0.8.0";
 
 const TEXTS = {
   fr: {
@@ -16,6 +16,12 @@ const TEXTS = {
     name: "Nom du fichier (lettres minuscules, chiffres, _)",
     namePlaceholder: "ex. salon_derivees (la pièce, puis la fonction)",
     check: "Vérifier",
+    modernize: "Moderniser",
+    modernizeHint: "Réécrire la syntaxe ancienne (service, platform, trigger/condition/action en liste) dans l'éditeur, sans rien enregistrer",
+    modernizeNone: "Rien à moderniser : ce package utilise déjà la syntaxe actuelle.",
+    modernizeDone: "{n} remplacement(s) faits dans l'éditeur, pas encore enregistrés. Relisez, puis « Vérifier » et « Enregistrer » : le contrôle et le retour arrière habituels s'appliquent.",
+    modernizeLine: "Ligne {line} : {old} → {new}",
+    modernizeUndo: "Annuler la modernisation",
     save: "Enregistrer",
     history: "Historique",
     del: "Supprimer",
@@ -66,7 +72,7 @@ const TEXTS = {
     auditDone: "Vérification terminée : {n} package(s) sur {total} à revoir.",
     auditBadgeError: "à corriger",
     auditBadgeWarning: "à moderniser",
-    auditAdvice: "Signalé par la vérification du {date} (Home Assistant {version}) — avis d'Entity Brief. Pour corriger : donnez le contenu du fichier et cet avis à votre IA, puis collez sa proposition ici.",
+    auditAdvice: "Signalé par la vérification du {date} (Home Assistant {version}) — avis d'Entity Brief. Pour une syntaxe ancienne, le bouton « Moderniser » fait la réécriture. Pour une erreur : donnez le contenu du fichier et cet avis à votre IA, puis collez sa proposition ici.",
     gitHint: "Synchronisation Git, détail dans le capteur « Synchronisation Git » et dans Paramètres → Réparations.",
     errors: {
       invalid_name: "Nom invalide : lettres minuscules, chiffres et _ uniquement (sous-dossier possible avec /).",
@@ -82,6 +88,7 @@ const TEXTS = {
       packages_disabled: "Les packages ne sont pas activés dans configuration.yaml.",
       config_invalid: "La configuration de Home Assistant ne passait plus le contrôle.",
       invalid_content: "Le package contient des erreurs que Home Assistant ne signalerait qu'au démarrage. Rien n'a été écrit.",
+      modernize_failed: "La réécriture automatique n'est pas sûre pour ce package : rien n'a été changé. Donnez son contenu et l'avis à votre IA.",
       unknown: "Erreur inattendue.",
     },
   },
@@ -95,6 +102,12 @@ const TEXTS = {
     name: "File name (lowercase letters, digits, _)",
     namePlaceholder: "e.g. living_room_derivatives (area first, then purpose)",
     check: "Check",
+    modernize: "Modernise",
+    modernizeHint: "Rewrite the old syntax (service, platform, list trigger/condition/action) in the editor, without saving anything",
+    modernizeNone: "Nothing to modernise: this package already uses the current syntax.",
+    modernizeDone: "{n} replacement(s) made in the editor, not saved yet. Review them, then Check and Save: the usual check and rollback apply.",
+    modernizeLine: "Line {line}: {old} → {new}",
+    modernizeUndo: "Undo the modernisation",
     save: "Save",
     history: "History",
     del: "Delete",
@@ -145,7 +158,7 @@ const TEXTS = {
     auditDone: "Check finished: {n} of {total} package(s) to review.",
     auditBadgeError: "to fix",
     auditBadgeWarning: "to modernise",
-    auditAdvice: "Flagged by the check of {date} (Home Assistant {version}) — Entity Brief advice. To fix it: give the file content and this advice to your AI, then paste its proposal here.",
+    auditAdvice: "Flagged by the check of {date} (Home Assistant {version}) — Entity Brief advice. For old syntax, the Modernise button does the rewrite. For an error: give the file content and this advice to your AI, then paste its proposal here.",
     gitHint: "Git synchronisation, details in the “Git synchronisation” sensor and in Settings → Repairs.",
     errors: {
       invalid_name: "Invalid name: lowercase letters, digits and _ only (subfolder allowed with /).",
@@ -161,6 +174,7 @@ const TEXTS = {
       packages_disabled: "Packages are not enabled in configuration.yaml.",
       config_invalid: "Home Assistant's configuration no longer passed the check.",
       invalid_content: "The package contains errors Home Assistant would only report at startup. Nothing was written.",
+      modernize_failed: "The automatic rewrite is not safe for this package: nothing was changed. Give its content and the advice to your AI.",
       unknown: "Unexpected error.",
     },
   },
@@ -308,7 +322,7 @@ class PackageKeeperPanel extends HTMLElement {
   async _open(name) {
     if (this._dirty() && !confirm(this.t.unsaved)) return;
     const { text } = await this._ws("read", { name });
-    Object.assign(this._state, { current: name, isNew: false, text, original: text, result: null });
+    Object.assign(this._state, { current: name, isNew: false, text, original: text, result: null, modernized: null });
     this._render();
   }
 
@@ -368,12 +382,50 @@ class PackageKeeperPanel extends HTMLElement {
 
   _new() {
     if (this._dirty() && !confirm(this.t.unsaved)) return;
-    Object.assign(this._state, { current: "", isNew: true, newName: "", text: "", original: "", result: null });
+    Object.assign(this._state, { current: "", isNew: true, newName: "", text: "", original: "", result: null, modernized: null });
     this._render();
+  }
+
+  // Bouton « Moderniser » (0.8.0) : le serveur réécrit le texte, rien n'est enregistré
+  async _modernize() {
+    const s = this._state;
+    s.busy = true;
+    this._render();
+    try {
+      const r = await this._ws("modernize", { text: s.text });
+      s.result = null;
+      s.modernized = { changes: r.changes || [], previous: s.text };
+      if (r.changes?.length) s.text = r.text;
+    } catch (err) {
+      s.modernized = null;
+      s.result = { ok: false, error: err.code || "unknown", detail: err.message };
+    } finally {
+      s.busy = false;
+      this._render();
+    }
+  }
+
+  _undoModernize() {
+    const s = this._state;
+    if (s.modernized) s.text = s.modernized.previous;
+    s.modernized = null;
+    this._render();
+  }
+
+  _renderModernized() {
+    const m = this._state.modernized;
+    if (!m) return null;
+    const t = this.t;
+    if (!m.changes.length) return this._el("div", { class: "msg ok", text: t.modernizeNone });
+    const box = this._el("div", { class: "msg info", text: this._fmt(t.modernizeDone, { n: m.changes.length }) });
+    box.append(this._el("pre", { text: m.changes.map((c) => this._fmt(t.modernizeLine, c)).join("\n") }));
+    box.append(this._el("div", { class: "bar" }, this._el("button", { class: "flat", text: t.modernizeUndo, onclick: () => this._undoModernize() })));
+    return box;
   }
 
   async _run(kind) {
     const s = this._state;
+    s.modernized = null;
     const name = s.isNew ? s.newName.trim() : s.current;
     s.busy = true;
     this._render();
@@ -673,11 +725,12 @@ class PackageKeeperPanel extends HTMLElement {
       const toolbar = this._el("div", { class: "toolbar" },
         this._el("div", { class: "bar" },
           this._el("button", { class: "flat", text: t.check, disabled: busy, onclick: () => this._run("check") }),
+          this._el("button", { class: "flat", text: t.modernize, title: t.modernizeHint, disabled: busy || !s.text.trim(), onclick: () => this._modernize() }),
           this._el("button", { text: t.save, disabled: busy, onclick: () => this._run("save") }),
           s.isNew ? null : this._el("button", { class: "flat", text: t.history, disabled: busy, onclick: () => this._history(s.current) }),
           s.isNew ? null : this._el("button", { class: "flat", text: t.rename, disabled: busy, onclick: () => this._run("rename") }),
           s.isNew ? null : this._el("button", { class: "danger", text: t.del, disabled: busy, onclick: () => this._run("delete") })));
-      const result = this._renderResult();
+      const result = this._renderModernized() || this._renderResult();
       if (result) toolbar.append(this._el("div", { class: "results" }, result));
       main.append(toolbar, this._makeEditor());
     } else {

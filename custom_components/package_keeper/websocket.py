@@ -10,8 +10,9 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 import voluptuous as vol
 
-from .const import DOMAIN
+from .const import DOMAIN, MAX_PACKAGE_BYTES
 from .manager import PackageManager
+from .modernize import modernize
 from .store import PackageError
 
 _NAME = vol.All(str, vol.Length(min=1, max=200))
@@ -146,6 +147,22 @@ async def ws_restore(manager: PackageManager, msg: dict[str, Any]) -> dict:
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/modernize",
+        vol.Required("text"): vol.All(str, vol.Length(max=MAX_PACKAGE_BYTES)),
+    }
+)
+@websocket_api.async_response
+@_handler
+async def ws_modernize(manager: PackageManager, msg: dict[str, Any]) -> dict:
+    """« Moderniser » (0.8.0) : texte réécrit pour l'éditeur. Rien n'est écrit sur le disque :
+    l'utilisateur relit, puis enregistre avec le contrôle et le retour arrière habituels."""
+    text, changes = await manager.hass.async_add_executor_job(modernize, msg["text"])
+    return {"text": text, "changes": [change.as_dict() for change in changes]}
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/audit"})
 @websocket_api.async_response
 @_handler
@@ -274,5 +291,6 @@ def async_register(hass: HomeAssistant) -> None:
         ws_dependents,
         ws_reload,
         ws_audit,
+        ws_modernize,
     ):
         websocket_api.async_register_command(hass, command)

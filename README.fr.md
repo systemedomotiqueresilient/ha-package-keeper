@@ -86,6 +86,10 @@ Le panneau **Package Keeper** apparaît dans la barre latérale, pour les admini
 7. **Renommer** : déplace le package sous un nouveau nom ou dans un sous-dossier (`salon` → `rdc/salon_fenetres`), avec son historique, sans toucher à son contenu ni à ses entités : rien à recharger. Même contrôle de configuration et même retour arrière qu'un enregistrement. Un `!include` relatif qui ne pointerait plus nulle part depuis le nouveau dossier est refusé.
    - Avec `!include_dir_named`, Home Assistant nomme un package d'après son fichier **sans le dossier** : `salon/lumieres` et `cuisine/lumieres` s'écraseraient sans erreur. Package Keeper refuse donc un nom déjà porté par un autre fichier, à l'enregistrement d'un nouveau package comme au renommage.
 8. **Rechercher** : le champ au-dessus de la liste filtre par nom et par description. Sur un écran étroit, la liste devient un menu déroulant.
+9. **Moderniser** (0.8.0) : réécrit la syntaxe ancienne du package ouvert dans l'éditeur : `service:` → `action:` dans une étape d'action (y compris les actions d'une entité template comme `turn_on`), `platform:` → `trigger:` dans un déclencheur, et `trigger:` / `condition:` / `action:` en liste → `triggers:` / `conditions:` / `actions:` dans une automatisation ou une entité template à déclencheurs.
+   - La réécriture se fait **dans l'éditeur seulement** : rien n'est enregistré. Le panneau liste chaque ligne remplacée ; *Annuler la modernisation* remet le texte d'avant. Ensuite, *Vérifier* et *Enregistrer* comme d'habitude, avec le même contrôle de configuration et le même retour arrière.
+   - Seules ces clés changent, sur place : commentaires, guillemets, indentation et ordre des clés restent tels quels. Le contexte vient de la structure du YAML, pas d'une recherche de texte : le `platform: template` d'un capteur ou un `service:` dans `data:` ne sont jamais touchés.
+   - Le résultat est relu et comparé à l'original : s'il différait sur autre chose que ces clés, rien n'est proposé.
 
 ## Vérifier tous les packages après une mise à jour de Home Assistant (0.7.0)
 
@@ -95,7 +99,7 @@ Home Assistant évolue : un package écrit il y a un an peut utiliser une syntax
 - **À la demande** : le bouton **Vérifier tous les packages**, au-dessus de la liste.
 - **Ce que vous voyez** : un badge sur chaque package concerné (*à corriger* ou *à moderniser*), l'avis d'Entity Brief à son ouverture, et un résumé sur la carte du Hub SDR. Un package modifié depuis n'est plus signalé : son enregistrement donne un avis neuf.
 - **Alertes** : seulement pour les vraies erreurs (entité ou action introuvable) : une réparation d'information et une notification au téléphone admin, une fois par situation. Une syntaxe ancienne fonctionne encore : elle est seulement signalée dans le panneau.
-- **Rien n'est modifié** : Package Keeper lit seulement les fichiers. Pour mettre un package à jour, donnez son contenu et l'avis à votre IA, puis collez sa proposition dans le panneau.
+- **Rien n'est modifié** : Package Keeper lit seulement les fichiers. Pour une syntaxe ancienne, ouvrez le package et utilisez **Moderniser**. Pour une erreur, donnez son contenu et l'avis à votre IA, puis collez sa proposition dans le panneau.
 - Nécessite Entity Brief. Sans elle, rien ne tourne.
 
 ## Synchronisation Git (0.5.0)

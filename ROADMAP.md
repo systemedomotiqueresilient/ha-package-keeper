@@ -1,6 +1,7 @@
 # Feuille de route
 
 ## Fait
+- **0.8.0** : bouton « Moderniser » : réécriture de la syntaxe ancienne dans l'éditeur, ligne à ligne, commentaires gardés, sans rien enregistrer.
 - **0.7.2** : lien « Fiche de l'intégration » vers le site SDR, socle hub_sdr 0.3.1, zip à chaque push et contrôle des topics.
 - **0.7.1** : nouveau jeton Git demandé par la réauthentification de HA, barème de qualité (niveau argent), socle hub_sdr 0.3.0 et page Compléments, documentation de dépôt personnalisé hors catalogue.
 - **0.7.0** : vérification de tous les packages après une mise à jour de Home Assistant (nuit, coucher du soleil + décalage), badges, carte du hub, réparation pour les erreurs.
@@ -19,7 +20,6 @@
   - recherche dans la liste et menu compact.
 
 ## Pistes
-- **0.8.0 : bouton « Moderniser »** : réécrire la syntaxe ancienne signalée (`service:` → `action:`, `platform:` → `trigger:`, clés au pluriel…) ligne à ligne, sans repasser par un parseur YAML, pour garder les commentaires. Même contrôle et même retour arrière qu'un enregistrement. D'ici là, l'IA corrige à partir du contenu et de l'avis.
 - **Git en SSH** (clé et hôtes connus), si le HTTPS avec jeton ne suffit pas.
 - **Historique Git dans le panneau** : afficher les derniers commits d'un package à côté de ses sauvegardes.
 - **Actions inconnues** : vérifier, sans bloquer, que les actions appelées existent. Il faut tenir compte de celles que le package crée lui-même, comme ses scripts.

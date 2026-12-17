@@ -86,6 +86,10 @@ The **Package Keeper** panel appears in the sidebar, for administrators only. If
 7. **Rename**: moves the package to a new name or into a subfolder (`living_room` → `ground_floor/living_room_windows`), with its history, without touching its content or its entities: nothing to reload. Same configuration check and same rollback as a save. A relative `!include` that would no longer point anywhere from the new folder is refused.
    - With `!include_dir_named`, Home Assistant names a package after its file **without the folder**: `living_room/lights` and `kitchen/lights` would silently overwrite each other. Package Keeper therefore refuses a name already used by another file, both when saving a new package and when renaming.
 8. **Search**: the field above the list filters by name and description. On a narrow screen, the list becomes a drop-down menu.
+9. **Modernise** (0.8.0): rewrites the old syntax of the package open in the editor: `service:` → `action:` in an action step (including template entity actions such as `turn_on`), `platform:` → `trigger:` in a trigger, and list `trigger:` / `condition:` / `action:` → `triggers:` / `conditions:` / `actions:` in an automation or a trigger-based template entity.
+   - The rewrite is done **in the editor only**: nothing is saved. The panel lists each replaced line; *Undo the modernisation* puts the previous text back. Then *Check* and *Save* as usual, with the same configuration check and rollback.
+   - Only these keys change, in place: comments, quotes, indentation and key order stay as they are. The context comes from the YAML structure, not from a text search: a sensor's `platform: template` or a `service:` inside `data:` is never touched.
+   - The result is read again and compared with the original: if anything other than these keys would differ, nothing is proposed.
 
 ## Checking all packages after a Home Assistant update (0.7.0)
 
@@ -95,7 +99,7 @@ Home Assistant keeps evolving: a package written a year ago may use an old synta
 - **On demand**: the **Check all packages** button, above the list.
 - **What you see**: a badge on each package concerned (*to fix* or *to modernise*), Entity Brief's advice when you open it, and a summary on the Hub SDR card. A package changed afterwards is no longer flagged: saving it gives fresh advice.
 - **Alerts**: only for real errors (missing entity or action): an information repair and a notification on the admin phone, once per situation. An old syntax still works: it is only flagged in the panel.
-- **Nothing is changed**: Package Keeper only reads the files. To update a package, give its content and the advice to your AI, then paste its proposal in the panel.
+- **Nothing is changed**: Package Keeper only reads the files. For an old syntax, open the package and use **Modernise**. For an error, give its content and the advice to your AI, then paste its proposal in the panel.
 - Requires Entity Brief. Without it, nothing runs.
 
 ## Git synchronisation (0.5.0)
