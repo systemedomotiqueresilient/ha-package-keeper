@@ -43,3 +43,50 @@ jobs:
       - run: pytest -q --cov --cov-report=term
       - name: Barème de qualité (norme SDR)
         run: python tools/iqs_check.py custom_components/package_keeper
+
+  build-zip:
+    name: Build zip
+    # Règle SDR du 2026-12-14 : un zip à chaque push sur main, pour tester sans release.
+    # Même contenu que le zip joint aux releases (workflow Release).
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build package_keeper.zip (integration files at the zip root)
+        run: |
+          cd custom_components/package_keeper
+          zip -r "$GITHUB_WORKSPACE/package_keeper.zip" . -x '*__pycache__*'
+          unzip -l "$GITHUB_WORKSPACE/package_keeper.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package_keeper
+          path: package_keeper.zip
+
+  repository:
+    name: Description et topics du dépôt
+    # Lecture seule : un workflow ne peut pas modifier les topics (règle SDR du 2026-12-14).
+    # Mathieu les fixe une fois avec « gh repo edit » ; ce contrôle échoue s'ils manquent.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check description and topics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          info=$(gh api "repos/$GITHUB_REPOSITORY")
+          description=$(jq -r '.description // ""' <<<"$info")
+          topics=$(jq -r '.topics | join(" ")' <<<"$info")
+          echo "Description : $description"
+          echo "Topics : $topics"
+          status=0
+          if [ -z "$description" ]; then
+            echo "::error::Le dépôt n'a pas de description (Settings → About)."
+            status=1
+          fi
+          for topic in home-assistant hacs; do
+            if ! grep -qw -- "$topic" <<<"$topics"; then
+              echo "::error::Topic manquant : $topic"
+              status=1
+            fi
+          done
+          exit $status

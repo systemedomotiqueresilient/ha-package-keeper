@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.7.2] - 2026-12-17
+
+### Modifié
+- **Lien « Fiche de l'intégration »** du Hub SDR : il ouvre la page de Package Keeper sur le site SDR (https://www.systemedomotiqueresilient.fr/integrations/package-keeper/) au lieu de l'accueil du Substack (décision de Mathieu du 2026-12-14). Le même lien figure en tête des deux README.
+- **Socle `hub_sdr` 0.3.1** (ha-sdr `637b56c`, empreintes vérifiées par un test) : lien vers le site SDR dans les pages « À propos ».
+- **Workflow de validation** : zip de l'intégration construit à chaque push sur main (artefact du run, même contenu que le zip des releases) ; contrôle de la description et des topics du dépôt GitHub (règle SDR du 2026-12-14).
+
 ## [0.7.1] - 2026-12-08
 
 ### Ajouté

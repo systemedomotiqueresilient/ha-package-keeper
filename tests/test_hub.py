@@ -20,10 +20,10 @@ from custom_components.package_keeper.websocket import hub_status
 
 ROOT = Path(__file__).parents[1] / "custom_components" / DOMAIN
 
-# hub_sdr 0.3.0 (ha-sdr b55304c), empreintes de CHANGELOG_hub_sdr.md
+# hub_sdr 0.3.1 (ha-sdr 637b56c), empreintes de CHANGELOG_hub_sdr.md
 HUB_FILES = {
-    "hub_sdr/__init__.py": "57e76ac18bb5913da01bdf6d8ea7c943a27443eea78069e5253e5a8873fbb99e",
-    "hub_sdr/www/hub-sdr-panel.js": "76e541bf05d2cb5162ae5d09c26d599e4449c522dea5737c7b166136fdf00d15",
+    "hub_sdr/__init__.py": "b031b13a8ab6fa3b86df723c4eb675ebea6ba303700d4368702d9630f04ccedb",
+    "hub_sdr/www/hub-sdr-panel.js": "fb76bd643af0521324b07b8f28081e1fe5016506b760076547146ed0a0fa14e7",
     "hub_sdr/www/companion.html": "34a03df7f14f3a1c7012d75d4c8a8857b5bda600e9a925ba615c0478b2f92c8f",
     "hub_sdr/www/qrcode-generator.mjs": "ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0",
     "hub_sdr/www/grouping_fr.svg": "74a5ad2ea72f034fab66413fbbc14d3c2fa5b440c8b547b45f6f84e7e2e1b121",
@@ -32,7 +32,7 @@ HUB_FILES = {
 
 
 def test_hub_copy_identical() -> None:
-    assert hub_sdr.HUB_CORE_VERSION == "0.3.0"
+    assert hub_sdr.HUB_CORE_VERSION == "0.3.1"
     for name, digest in HUB_FILES.items():
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
 
@@ -108,3 +108,4 @@ async def test_complements(hass: HomeAssistant, config_dir: Path) -> None:
     assert complements["entity_brief"]["repository"] == "systemedomotiqueresilient/ha-entity-brief"
     assert not any(c.get("required") for c in complements.values())
     assert "sun" not in {c.get("domain") for c in complements.values()}
+    assert brick["substack_url"] == "https://www.systemedomotiqueresilient.fr/integrations/package-keeper/"

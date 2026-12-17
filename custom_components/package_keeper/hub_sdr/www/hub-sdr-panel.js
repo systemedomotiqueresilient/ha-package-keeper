@@ -1,7 +1,7 @@
 /*
  * Hub SDR : coquille du panneau latéral unifié des intégrations SDR.
  *
- * HUB_CORE_VERSION = "0.3.0"
+ * HUB_CORE_VERSION = "0.3.1"
  *
  * Copié À L'IDENTIQUE dans chaque intégration (custom_components/<domaine>/hub_sdr/www/).
  * Sans dépendance. Les données ne passent jamais par innerHTML : tout le texte
@@ -17,7 +17,7 @@
  * brique ne dessine ni barre de titre ni bouton de menu.
  */
 
-const HUB_CORE_VERSION = "0.3.0";
+const HUB_CORE_VERSION = "0.3.1";
 const ELEMENT_NAME = "hub-sdr-panel";
 
 const TXT = {
@@ -74,6 +74,8 @@ const TXT = {
     versions: "Versions",
     core: "Socle commun",
     links: "Liens",
+    site: "Le site SDR",
+    siteSub: "Présentation de SDR et pages des intégrations.",
     substack: "Le Substack SDR",
     substackSub: "Articles et fiches des intégrations.",
     sheet: "Fiche de l'intégration",
@@ -138,6 +140,8 @@ const TXT = {
     versions: "Versions",
     core: "Shared core",
     links: "Links",
+    site: "The SDR website",
+    siteSub: "About SDR and the integration pages.",
     substack: "The SDR Substack",
     substackSub: "Articles and integration sheets.",
     sheet: "Integration sheet",
@@ -726,6 +730,7 @@ class HubSdrPanel extends HTMLElement {
     page.append(versions);
     const links = h("div", { class: "card" }, [h("h2", { text: t.links })]);
     for (const row of [
+      this._link(t.site, t.siteSub, data.hub.site_url),
       this._link(t.substack, t.substackSub, data.hub.substack_url),
       this._link(t.github, t.githubSub, data.hub.github_url),
     ]) {
@@ -762,6 +767,7 @@ class HubSdrPanel extends HTMLElement {
       this._link(t.sheet, null, brick.substack_url),
       this._link(t.project, null, brick.documentation),
       this._link(t.issues, null, brick.documentation ? `${brick.documentation.replace(/\/$/, "")}/issues` : null),
+      this._link(t.site, t.siteSub, data.hub.site_url),
       this._link(t.substack, t.substackSub, data.hub.substack_url),
     ]) {
       if (row) links.append(row);

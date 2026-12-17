@@ -1,6 +1,8 @@
 # Feuille de route
 
 ## Fait
+- **0.7.2** : lien « Fiche de l'intégration » vers le site SDR, socle hub_sdr 0.3.1, zip à chaque push et contrôle des topics.
+- **0.7.1** : nouveau jeton Git demandé par la réauthentification de HA, barème de qualité (niveau argent), socle hub_sdr 0.3.0 et page Compléments, documentation de dépôt personnalisé hors catalogue.
 - **0.7.0** : vérification de tous les packages après une mise à jour de Home Assistant (nuit, coucher du soleil + décalage), badges, carte du hub, réparation pour les erreurs.
 - **0.6.0** : brique du Hub SDR (socle hub_sdr 0.1.4), carte d'état dans la vue d'ensemble.
 - **0.5.2** : modifications faites hors Package Keeper commitées sans attendre (inotify, délai réglable de 30 s minimum, relecture de secours).

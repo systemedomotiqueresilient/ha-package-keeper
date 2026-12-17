@@ -6,6 +6,8 @@ Enregistrez les **packages YAML proposés par une IA** sans File Editor ni SSH. 
 
 C'est le complément d'[Entity Brief](https://github.com/systemedomotiqueresilient/ha-entity-brief) : Entity Brief donne à l'IA la structure de votre installation, en lecture seule, et Package Keeper enregistre ce que l'IA propose. Les deux s'installent séparément.
 
+📖 **Fiche de l'intégration** : [https://www.systemedomotiqueresilient.fr/integrations/package-keeper/](https://www.systemedomotiqueresilient.fr/integrations/package-keeper/)
+
 ## Ce que fait Package Keeper, et ce qu'il ne fait jamais
 
 - Il écrit **uniquement** dans le dossier des packages et dans son dossier de sauvegardes (`/config/.package_keeper/backups`).

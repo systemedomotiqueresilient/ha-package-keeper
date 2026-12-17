@@ -3,7 +3,7 @@
 from typing import Final
 
 DOMAIN: Final = "package_keeper"
-VERSION: Final = "0.7.1"  # identique à manifest.json et au fichier VERSION
+VERSION: Final = "0.7.2"  # identique à manifest.json et au fichier VERSION
 
 # Panneau latéral
 PANEL_URL_PATH: Final = "package-keeper"
@@ -11,7 +11,9 @@ PANEL_ELEMENT: Final = "package-keeper-panel"
 FRONTEND_URL: Final = "/package_keeper_static"
 PANEL_ICON: Final = "mdi:package-variant-closed"
 # Fiche de l'intégration (page « À propos » du Hub SDR)
-SUBSTACK_URL: Final = "https://systemedomotiqueresilient.substack.com"
+# Fiche de l'intégration sur le site SDR (décision de Mathieu du 2026-12-14). La clé du
+# descripteur reste « substack_url » jusqu'au renommage prévu dans hub_sdr 0.4.0.
+FICHE_URL: Final = "https://www.systemedomotiqueresilient.fr/integrations/package-keeper/"
 
 # Fichiers
 PACKAGES_DIR_DEFAULT: Final = "packages"

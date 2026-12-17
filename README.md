@@ -6,6 +6,8 @@ Save the **YAML packages proposed by an AI** without File Editor or SSH. You pas
 
 It complements [Entity Brief](https://github.com/systemedomotiqueresilient/ha-entity-brief): Entity Brief gives the AI the structure of your installation, read-only, and Package Keeper saves what the AI proposes. They are installed separately.
 
+📖 **Integration page** (in French): [https://www.systemedomotiqueresilient.fr/integrations/package-keeper/](https://www.systemedomotiqueresilient.fr/integrations/package-keeper/)
+
 ## What Package Keeper does, and never does
 
 - It writes **only** to the packages folder and to its backup folder (`/config/.package_keeper/backups`).

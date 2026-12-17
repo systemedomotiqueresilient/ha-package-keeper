@@ -16,11 +16,11 @@ from . import hub_sdr, websocket
 from .audit import PackageAudit
 from .const import (
     DOMAIN,
+    FICHE_URL,
     FRONTEND_URL,
     PANEL_ELEMENT,
     PANEL_ICON,
     PANEL_URL_PATH,
-    SUBSTACK_URL,
     VERSION,
 )
 from .git_sync import GitSync
@@ -137,7 +137,7 @@ async def _async_join_hub(hass: HomeAssistant, entry: ConfigEntry) -> None:
             "sections": [],
             "status_command": f"{DOMAIN}/hub_status",
             "api": "package_keeper_api v1",
-            "substack_url": SUBSTACK_URL,
+            "substack_url": FICHE_URL,
             "version": VERSION,
             "complements": COMPLEMENTS,
         },
