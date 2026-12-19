@@ -212,3 +212,8 @@ def test_module_copy_and_versions() -> None:
     assert manifest["version"] == VERSION == (root / "VERSION").read_text().strip()
     js = (root / "custom_components" / DOMAIN / "frontend" / "package-keeper-panel.js").read_text()
     assert f'const PANEL_VERSION = "{VERSION}";' in js  # sinon le panneau se croit périmé
+    # Jamais de HTML construit en texte, ni de rechargement sans geste de l'utilisateur
+    # (leçons de la revue du catalogue, 2026-12-18)
+    for forbidden in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write",
+                      "location.reload", "sessionStorage"):
+        assert forbidden not in js, forbidden

@@ -541,7 +541,7 @@ class GitSync:
 
     async def _async_prepare(self) -> None:
         """Dépôt miroir prêt ; premier branchement au dépôt distant si besoin."""
-        if not (self.repo / ".git").is_dir():
+        if not await self.hass.async_add_executor_job((self.repo / ".git").is_dir):
             await self.hass.async_add_executor_job(
                 lambda: self.repo.mkdir(parents=True, exist_ok=True)
             )

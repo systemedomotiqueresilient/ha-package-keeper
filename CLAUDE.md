@@ -22,7 +22,7 @@ Intégration Home Assistant (domaine `package_keeper`). Elle enregistre les pack
   - envoi par `async_notify_admin`.
 - **Synchronisation entre agents** : carnet Evernote dédié (00 : le protocole, 01 : la spécification, 02 : le journal, où l'on ajoute ses entrées à la fin).
 
-## Socle `hub_sdr` (Hub SDR, 0.3.1 depuis Package Keeper 0.7.2)
+## Socle `hub_sdr` (Hub SDR, 0.3.2 depuis Package Keeper 0.8.1)
 - **Référence** : `ha-sdr/hub_sdr/` (spec : note 03 du carnet Evernote). Copié **tel quel** dans `custom_components/package_keeper/hub_sdr/`, jamais modifié ici ; le test `test_hub_copy_identical` vérifie les SHA-256 du `CHANGELOG_hub_sdr.md`.
 - La page n'est plus enregistrée par `panel_custom` : c'est le hub qui la pose à `/package-keeper` (`async_register_brick` dans `__init__.py`). En mode intégré (`hub.embedded`), pas de barre de titre ; le rechargement après mise à jour est géré par le hub.
 - `config_panel` reste False (Package Keeper a un options flow).
@@ -47,15 +47,21 @@ node --check custom_components/package_keeper/frontend/package-keeper-panel.js
 ## Lien « Fiche de l'intégration » (2026-12-14)
 - La clé `substack_url` du descripteur du hub pointe vers la page du site SDR : https://www.systemedomotiqueresilient.fr/integrations/package-keeper/ (renommage de la clé prévu dans hub_sdr 0.4.0). Le même lien figure en tête des deux README.
 
-## Liste de fin de version obligatoire (note 00, 2026-12-14)
+## Liste de fin de version obligatoire (note 00, mise à jour du 2026-12-19)
 Une version n'est terminée que si tout est fait dans le même tour de travail que le code :
 1. CHANGELOG et versions cohérents partout (manifest, const, VERSION, panneau).
-2. Fiche Notion « Fiche intégration — Package Keeper » (dossier Intégration_SDR) : version couverte, statut, HA minimum, mode d'installation, date, journal des versions. Pas de tableau.
-3. Fichier MD `package-keeper.md` pour le site (modèle de la note 26), remis à Mathieu.
-4. Ligne de la page Notion « Suivi des intégrations SDR au Marketplace ».
-5. Entrée dans la note 02 : version, commit, points 2 à 4 faits ou impossibles.
-6. Bundle avec HEAD (`git bundle list-heads` doit montrer HEAD et main), identité Git conforme.
-Un changement de statut sans version (PR, refus, nouvelle exigence de HA) déclenche les points 2 à 5.
+2. **Fiche du site** : `src/content/integrations/package-keeper.md` dans le dépôt `systemedomotiqueresilient/sdr-site` (accès en écriture par add_repo push, seulement cette fiche) : version, miseAJour, texte, ligne du journal des versions. Pas de tableau. Les fiches Notion n'existent plus.
+3. **Suivi** : ligne « Package Keeper » de `SUIVI.md` dans `systemedomotiqueresilient/sdr-suivi-integrations` ; `git pull --rebase` avant ; commit « Package Keeper : <changement> », une intégration par commit.
+4. Entrée dans la note 02 : version, commit, points 2 et 3 faits ou impossibles.
+5. Bundle avec HEAD (`git bundle list-heads` doit montrer HEAD et main), identité Git conforme.
+Un changement de statut sans version (PR, refus, nouvelle exigence de HA) déclenche les points 2 à 4.
+
+## Leçons de la revue du catalogue (note 00, 2026-12-18)
+- Pas d'`allowlist_external_dirs`.
+- Aucune donnée interne d'une autre intégration (`hass.data` d'une autre intégration, signaux privés).
+- Aucun rechargement de page sans geste de l'utilisateur ; aucun `innerHTML` (construction par `createElement` / `textContent` ; `replaceChildren()` pour vider). Un test l'interdit dans le panneau.
+- Imports de `homeassistant.components.<x>` limités aux noms de son `__all__` dans la version courante de HA.
+- **Aucun accès disque sur la boucle d'événements** (stat, realpath, resolve, exists, is_file, open…) : tout passe par `hass.async_add_executor_job`. La garde `no_disk_access_in_event_loop` de `tests/conftest.py` fait échouer tout test qui en fait.
 
 ## Règles communes à retenir (note 00)
 - **Identité Git** : auteur et committer `systemedomotiqueresilient <317274367+systemedomotiqueresilient@users.noreply.github.com>` ; Claude comme co-auteur accepté ; jamais l'ancienne adresse noreply sans l'id, ni une adresse personnelle. Contrôle : `git log --all --format='%an <%ae> | %cn <%ce>' | sort -u`.

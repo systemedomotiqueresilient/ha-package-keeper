@@ -112,7 +112,7 @@ class PackageManager:
         return {
             "enabled": setup.enabled,
             "mode": setup.mode,
-            "directory": _display_dir(self.config_dir, setup.directory),
+            "directory": await self._run(_display_dir, self.config_dir, setup.directory),
             "packages": packages,
             "deleted": deleted,
             # Clé gardée pour compatibilité : vrai si un avis est disponible (Entity Brief)
@@ -610,6 +610,7 @@ def _short(message: str, path: Path) -> str:
 
 
 def _display_dir(config_dir: str, directory: Path) -> str:
+    """Chemin affiché (resolve lit le disque : à appeler dans l'exécuteur)."""
     try:
         return "/config/" + directory.relative_to(Path(config_dir).resolve()).as_posix()
     except ValueError:

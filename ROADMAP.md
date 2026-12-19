@@ -1,6 +1,7 @@
 # Feuille de route
 
 ## Fait
+- **0.8.1** : aucun accès disque sur la boucle d'événements (garde dans les tests), socle hub_sdr 0.3.2 sans rechargement automatique, plus d'innerHTML.
 - **0.8.0** : bouton « Moderniser » : réécriture de la syntaxe ancienne dans l'éditeur, ligne à ligne, commentaires gardés, sans rien enregistrer.
 - **0.7.2** : lien « Fiche de l'intégration » vers le site SDR, socle hub_sdr 0.3.1, zip à chaque push et contrôle des topics.
 - **0.7.1** : nouveau jeton Git demandé par la réauthentification de HA, barème de qualité (niveau argent), socle hub_sdr 0.3.0 et page Compléments, documentation de dépôt personnalisé hors catalogue.

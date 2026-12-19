@@ -3,7 +3,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.8.0";
+const PANEL_VERSION = "0.8.1";
 
 const TEXTS = {
   fr: {
@@ -293,7 +293,7 @@ class PackageKeeperPanel extends HTMLElement {
   }
 
   async _init() {
-    this.shadowRoot.innerHTML = "";
+    this.shadowRoot.replaceChildren();
     this.shadowRoot.append(this._el("style", { text: STYLE }));
     this._root = this._el("div");
     this.shadowRoot.append(this._root);
@@ -606,7 +606,7 @@ class PackageKeeperPanel extends HTMLElement {
     const fill = () => {
       const shown = this._matches();
       counter.textContent = this._fmt(t.count, { shown: shown.length, total: all.length });
-      holder.innerHTML = "";
+      holder.replaceChildren();
       if (!shown.length) {
         holder.append(this._el("p", { class: "muted", text: t.noMatch }));
         return;
@@ -672,7 +672,7 @@ class PackageKeeperPanel extends HTMLElement {
       });
       if (pageScroll) this.scrollTop = pageScroll;
     });
-    this._root.innerHTML = "";
+    this._root.replaceChildren();
     // Dans le Hub SDR, le titre et le rechargement après mise à jour sont gérés
     // par la coquille du hub : on garde seulement la version et l'état Git.
     this._root.append(this._el("div", { class: this._embedded ? "head-embedded" : "top" },

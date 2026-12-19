@@ -1,6 +1,6 @@
 """Hub SDR : socle commun du panneau latéral unifié des intégrations SDR.
 
-HUB_CORE_VERSION = "0.3.1"
+HUB_CORE_VERSION = "0.3.2"
 
 Ce dossier est copié À L'IDENTIQUE dans chaque intégration SDR, sous
 custom_components/<domaine>/hub_sdr/. Une intégration personnalisée ne peut pas
@@ -49,7 +49,7 @@ try:  # Repairs est toujours présent dans HA, mais reste facultatif ici.
 except ImportError:  # pragma: no cover
     from homeassistant.data_entry_flow import FlowHandler as RepairsFlow
 
-HUB_CORE_VERSION: Final = "0.3.1"
+HUB_CORE_VERSION: Final = "0.3.2"
 
 _LOGGER = logging.getLogger(__name__)
 

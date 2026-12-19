@@ -2,6 +2,15 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.8.1] - 2026-12-19
+
+### Corrigé
+- **Plus aucun accès disque sur la boucle d'événements** (leçon de la revue du catalogue, 2026-12-18) : le chemin du dossier des packages affiché par le panneau et le contrôle du dépôt Git miroir au démarrage de la synchronisation passent par l'exécuteur. Une garde dans les tests fait désormais échouer tout appel de ce genre.
+- **Socle `hub_sdr` 0.3.2** (ha-sdr `75eaf0b`, empreintes vérifiées par un test) : plus aucun rechargement automatique de la page quand une nouvelle version est installée ; le bandeau propose un bouton « Recharger la page ».
+
+### Modifié
+- Le panneau vide ses éléments avec `replaceChildren()` : plus aucun `innerHTML`. Un test interdit `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `location.reload` et `sessionStorage` dans le panneau.
+
 ## [0.8.0] - 2026-12-17
 
 ### Ajouté
