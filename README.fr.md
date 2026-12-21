@@ -1,10 +1,19 @@
 # Package Keeper
 
-[English](README.md) · **Français**
+🇬🇧 [English](README.md) · 🇫🇷 **Français**
+
+<!-- ha-marketplace:exclude-start -->
+[![Validate](https://github.com/systemedomotiqueresilient/ha-package-keeper/actions/workflows/validate.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-package-keeper/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/systemedomotiqueresilient/ha-package-keeper)](https://github.com/systemedomotiqueresilient/ha-package-keeper/releases)
+<!-- ha-marketplace:exclude-end -->
+
+*Enregistre les packages YAML proposés par une IA depuis un panneau réservé aux administrateurs, avec contrôle de la configuration et retour arrière automatique.*
 
 Enregistrez les **packages YAML proposés par une IA** sans File Editor ni SSH. Vous collez le package dans un panneau latéral, Package Keeper le vérifie, l'enregistre dans `/config/packages/` et contrôle la configuration de Home Assistant. **Si le package casse la configuration, l'ancienne version est remise automatiquement.**
 
 C'est le complément d'[Entity Brief](https://github.com/systemedomotiqueresilient/ha-entity-brief) : Entity Brief donne à l'IA la structure de votre installation, en lecture seule, et Package Keeper enregistre ce que l'IA propose. Les deux s'installent séparément.
+
+**Statut :** dépôt personnalisé : il n'entrera pas au catalogue du Marketplace, parce qu'il écrit des fichiers YAML dans votre dossier packages, ce que le catalogue n'accepte pas.
 
 📖 **Fiche de l'intégration** : [https://www.systemedomotiqueresilient.fr/integrations/package-keeper/](https://www.systemedomotiqueresilient.fr/integrations/package-keeper/)
 
@@ -91,7 +100,7 @@ Le panneau **Package Keeper** apparaît dans la barre latérale, pour les admini
    - Seules ces clés changent, sur place : commentaires, guillemets, indentation et ordre des clés restent tels quels. Le contexte vient de la structure du YAML, pas d'une recherche de texte : le `platform: template` d'un capteur ou un `service:` dans `data:` ne sont jamais touchés.
    - Le résultat est relu et comparé à l'original : s'il différait sur autre chose que ces clés, rien n'est proposé.
 
-## Vérifier tous les packages après une mise à jour de Home Assistant (0.7.0)
+## Vérifier tous les packages après une mise à jour de Home Assistant
 
 Home Assistant évolue : un package écrit il y a un an peut utiliser une syntaxe ancienne (`service:` au lieu de `action:`, `platform:` dans un déclencheur…) ou citer une entité qui n'existe plus. Package Keeper relit tous vos packages avec **Entity Brief**, le même avis que le bouton *Vérifier* :
 
@@ -102,7 +111,7 @@ Home Assistant évolue : un package écrit il y a un an peut utiliser une syntax
 - **Rien n'est modifié** : Package Keeper lit seulement les fichiers. Pour une syntaxe ancienne, ouvrez le package et utilisez **Moderniser**. Pour une erreur, donnez son contenu et l'avis à votre IA, puis collez sa proposition dans le panneau.
 - Nécessite Entity Brief. Sans elle, rien ne tourne.
 
-## Synchronisation Git (0.5.0)
+## Synchronisation Git
 
 Désactivée par défaut, elle se règle dans les options de l'intégration. Chaque modification **acceptée** (après le contrôle de configuration) devient un commit ; une modification annulée ne l'est jamais.
 
@@ -116,14 +125,18 @@ Désactivée par défaut, elle se règle dans les options de l'intégration. Cha
 - Le capteur **Synchronisation Git** et un indicateur dans le panneau montrent l'état : à jour, commits en attente, en pause, erreur.
 - Nécessite `git`, présent dans l'image officielle de Home Assistant (HAOS, Supervised, Container).
 
-## Téléphone admin, commun aux intégrations SDR
+## Téléphone admin
 
 Comme Entity Brief, Sentinel Report, Deferred Restart et Partition Map, Package Keeper crée sa propre entité **Téléphone admin**, un capteur de diagnostic.
 
 - **À l'installation**, le champ est prérempli avec le téléphone déjà choisi dans une autre intégration SDR. Package Keeper lit cette valeur sans jamais modifier l'autre intégration.
 - **La valeur est copiée** dans Package Keeper : elle reste valable si l'autre intégration est supprimée.
 
-## Désinstallation
+## Hub SDR
+
+Quand plusieurs intégrations SDR sont installées, Home Assistant propose, par une réparation, de regrouper leurs panneaux sous une seule entrée **Hub SDR** du menu. Package Keeper y a alors sa propre page (l'adresse `/package-keeper` continue de fonctionner), avec une page **Compléments** qui propose Entity Brief.
+
+## Suppression
 
 1. *Paramètres → Appareils et services → Package Keeper → ⋮ → Supprimer*. Le panneau, les capteurs et les réparations de Package Keeper disparaissent.
 2. Désinstallez-le depuis le Marketplace (ou supprimez `custom_components/package_keeper`), puis redémarrez Home Assistant.
@@ -133,8 +146,17 @@ Comme Entity Brief, Sentinel Report, Deferred Restart et Partition Map, Package 
 
 ```bash
 pip install -r requirements_test.txt
-pytest --cov=custom_components/package_keeper
-ruff check custom_components/
+pytest --cov
+ruff check custom_components/ tests/
+python tools/iqs_check.py custom_components/package_keeper
 ```
 
-Licence MIT.
+Publier une version : mettre le numéro dans `manifest.json`, `const.py`, `VERSION` et le panneau, puis créer une release GitHub au tag `vX.Y.Z` du même numéro. Le workflow `release.yml` vérifie que le tag correspond à `manifest.json` et joint `package_keeper.zip`.
+
+## Contribuer
+
+Les issues sont bienvenues. Les pull requests seulement après l'accord explicite du mainteneur dans une issue : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+MIT — voir [LICENSE](LICENSE).

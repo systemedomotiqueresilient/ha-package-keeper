@@ -3,27 +3,22 @@
 from __future__ import annotations
 
 import hashlib
-import re
 import json
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
-
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant import config_entries
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
-from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-import custom_components.package_keeper as pk
 from custom_components.package_keeper import admin_phone
 from custom_components.package_keeper.admin_phone import (
     ATTR_NOTIFY_SERVICE,
     CONF_ADMIN_NOTIFY_TARGET,
 )
-from custom_components.package_keeper.const import DOMAIN, PANEL_URL_PATH, VERSION
+from custom_components.package_keeper.const import DOMAIN, VERSION
 
 GOOD = "input_boolean:\n  test_pk:\n    name: Test\n"
 MOBILE = "notify.mobile_app_pixel_9"

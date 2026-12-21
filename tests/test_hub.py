@@ -6,12 +6,11 @@ from datetime import timedelta
 import hashlib
 from pathlib import Path
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
-
 from homeassistant.components.frontend import DATA_PANELS
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.package_keeper import hub_sdr
 from custom_components.package_keeper.const import DOMAIN, VERSION
@@ -20,10 +19,10 @@ from custom_components.package_keeper.websocket import hub_status
 
 ROOT = Path(__file__).parents[1] / "custom_components" / DOMAIN
 
-# hub_sdr 0.3.2 (ha-sdr 75eaf0b), empreintes de CHANGELOG_hub_sdr.md
+# hub_sdr 0.3.3 (ha-sdr c257830), empreintes de CHANGELOG_hub_sdr.md
 HUB_FILES = {
-    "hub_sdr/__init__.py": "fe543ccf6551fbc59540707a8b42008dababc542aa591b23ad686ba88632084e",
-    "hub_sdr/www/hub-sdr-panel.js": "c0c4cf71517fd0751c3ab3a5ee0764a9c5d9765e203066bc43ad4aac4c2b6d57",
+    "hub_sdr/__init__.py": "1743378fb65f6fc6dcf7eb40783870c395add97e3ed55d0b3cba1d9e96bc5839",
+    "hub_sdr/www/hub-sdr-panel.js": "86b7e400779b10f8dcca382d0599f7b27ec34c537ac9bb51d6796f4a629b923c",
     "hub_sdr/www/companion.html": "34a03df7f14f3a1c7012d75d4c8a8857b5bda600e9a925ba615c0478b2f92c8f",
     "hub_sdr/www/qrcode-generator.mjs": "ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0",
     "hub_sdr/www/grouping_fr.svg": "74a5ad2ea72f034fab66413fbbc14d3c2fa5b440c8b547b45f6f84e7e2e1b121",
@@ -32,7 +31,7 @@ HUB_FILES = {
 
 
 def test_hub_copy_identical() -> None:
-    assert hub_sdr.HUB_CORE_VERSION == "0.3.2"
+    assert hub_sdr.HUB_CORE_VERSION == "0.3.3"
     for name, digest in HUB_FILES.items():
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
 

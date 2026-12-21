@@ -6,11 +6,10 @@ import asyncio
 from pathlib import Path
 import subprocess
 
-import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.package_keeper import git_sync, watcher as watcher_module
 from custom_components.package_keeper.admin_phone import CONF_ADMIN_NOTIFY_TARGET

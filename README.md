@@ -1,10 +1,17 @@
 # Package Keeper
 
-**English** · [Français](README.fr.md)
+🇬🇧 **English** · 🇫🇷 [Français](README.fr.md)
+
+<!-- ha-marketplace:exclude-start -->
+[![Validate](https://github.com/systemedomotiqueresilient/ha-package-keeper/actions/workflows/validate.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-package-keeper/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/systemedomotiqueresilient/ha-package-keeper)](https://github.com/systemedomotiqueresilient/ha-package-keeper/releases)
+<!-- ha-marketplace:exclude-end -->
 
 Save the **YAML packages proposed by an AI** without File Editor or SSH. You paste the package into a sidebar panel, and Package Keeper checks it, saves it to `/config/packages/` and runs Home Assistant's configuration check. **If the package breaks the configuration, the previous version is put back automatically.**
 
 It complements [Entity Brief](https://github.com/systemedomotiqueresilient/ha-entity-brief): Entity Brief gives the AI the structure of your installation, read-only, and Package Keeper saves what the AI proposes. They are installed separately.
+
+**Status:** Custom repository: it will not be in the Marketplace catalog, because it writes YAML files in your packages folder, which the catalog does not accept.
 
 📖 **Integration page** (in French): [https://www.systemedomotiqueresilient.fr/integrations/package-keeper/](https://www.systemedomotiqueresilient.fr/integrations/package-keeper/)
 
@@ -91,7 +98,7 @@ The **Package Keeper** panel appears in the sidebar, for administrators only. If
    - Only these keys change, in place: comments, quotes, indentation and key order stay as they are. The context comes from the YAML structure, not from a text search: a sensor's `platform: template` or a `service:` inside `data:` is never touched.
    - The result is read again and compared with the original: if anything other than these keys would differ, nothing is proposed.
 
-## Checking all packages after a Home Assistant update (0.7.0)
+## Checking all packages after a Home Assistant update
 
 Home Assistant keeps evolving: a package written a year ago may use an old syntax (`service:` instead of `action:`, `platform:` in a trigger…) or refer to an entity that no longer exists. Package Keeper reads all your packages again with **Entity Brief**, the same advice as the *Check* button:
 
@@ -102,7 +109,7 @@ Home Assistant keeps evolving: a package written a year ago may use an old synta
 - **Nothing is changed**: Package Keeper only reads the files. For an old syntax, open the package and use **Modernise**. For an error, give its content and the advice to your AI, then paste its proposal in the panel.
 - Requires Entity Brief. Without it, nothing runs.
 
-## Git synchronisation (0.5.0)
+## Git synchronisation
 
 Off by default, it is set in the integration options. Every **accepted** change (after the configuration check) becomes a commit; a cancelled change never does.
 
@@ -116,12 +123,16 @@ Off by default, it is set in the integration options. Every **accepted** change 
 - The **Git synchronisation** sensor and an indicator in the panel show the state: up to date, commits waiting, paused, error.
 - Requires `git`, included in the official Home Assistant image (HAOS, Supervised, Container).
 
-## Admin phone, shared by the SDR integrations
+## Admin phone
 
 Like Entity Brief, Sentinel Report, Deferred Restart and Partition Map, Package Keeper creates its own **Admin phone** entity, a diagnostic sensor.
 
 - **At installation**, the field is pre-filled with the phone already chosen in another SDR integration. Package Keeper reads that value without ever modifying the other integration.
 - **The value is copied** into Package Keeper: it stays valid if the other integration is removed.
+
+## Hub SDR
+
+When several SDR integrations are installed, Home Assistant offers, through a repair, to group their panels under a single **Hub SDR** sidebar entry. Package Keeper then has its own page there (the `/package-keeper` address keeps working), with a **Complements** page that suggests Entity Brief.
 
 ## Removal
 
@@ -133,8 +144,17 @@ Like Entity Brief, Sentinel Report, Deferred Restart and Partition Map, Package 
 
 ```bash
 pip install -r requirements_test.txt
-pytest --cov=custom_components/package_keeper
-ruff check custom_components/
+pytest --cov
+ruff check custom_components/ tests/
+python tools/iqs_check.py custom_components/package_keeper
 ```
 
-MIT licence.
+Releasing a version: set the version in `manifest.json`, `const.py`, `VERSION` and the panel, then create a GitHub release tagged `vX.Y.Z` with the same number. The `release.yml` workflow checks that the tag matches `manifest.json` and attaches `package_keeper.zip`.
+
+## Contributing
+
+Issues are welcome. Pull requests only after the maintainer's explicit approval in an issue: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

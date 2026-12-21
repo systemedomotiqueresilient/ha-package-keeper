@@ -21,7 +21,6 @@ jobs:
 
   hacs:
     name: HACS / Marketplace
-    # Interroge l'API GitHub : inutile (et en échec) sur un miroir Gitea
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     steps:
@@ -47,7 +46,6 @@ jobs:
   build-zip:
     name: Build zip
     # Règle SDR du 2026-12-14 : un zip à chaque push sur main, pour tester sans release.
-    # Même contenu que le zip joint aux releases (workflow Release).
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -59,13 +57,12 @@ jobs:
           unzip -l "$GITHUB_WORKSPACE/package_keeper.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: package_keeper
-          path: package_keeper.zip
+          name: "package_keeper"
+          path: "package_keeper.zip"
 
   repository:
     name: Description et topics du dépôt
     # Lecture seule : un workflow ne peut pas modifier les topics (règle SDR du 2026-12-14).
-    # Mathieu les fixe une fois avec « gh repo edit » ; ce contrôle échoue s'ils manquent.
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     steps:

@@ -2,6 +2,21 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.8.2] - 2026-12-22
+
+### Ajouté
+- **CONTRIBUTING.md** commun aux dépôts SDR (ha-sdr templates 1.1.0) : les issues sont bienvenues, les pull requests seulement après l'accord du mainteneur dans une issue. Sections « Contributing » / « Contribuer » et « License » / « Licence » dans les deux README.
+- **Socle `hub_sdr` 0.3.3** (ha-sdr `c257830`, empreintes vérifiées par un test) : une invitation discrète à mettre une étoile sur GitHub, affichée aux administrateurs après 7 jours, qui disparaît pour de bon au premier clic. Jamais de réparation ni de notification.
+
+### Modifié
+- **Mise en page selon la place réellement disponible** (requête de conteneur CSS au lieu de la largeur de l'écran) : sous 900 px pour le panneau, la liste passe au-dessus de l'éditeur, qui garde toute la largeur, et la liste défile dans sa carte. Constat de Mathieu sur un MacBook Pro 13 pouces (1280 × 800) : dans le Hub SDR, le menu du hub, la liste et l'éditeur tenaient sur trois colonnes et l'éditeur était trop étroit (spec 03, section 17).
+- **README au plan commun SDR** (templates 1.0.0), mêmes titres dans le même ordre en anglais et en français : badges, ligne « Statut » (dépôt personnalisé, et pourquoi), description traduite en tête du README français, plus de numéro de version dans les titres, section « Hub SDR », commandes de développement du modèle.
+- **ROADMAP au modèle SDR** : plus de rubrique « Fait » (l'historique est ici), rubriques Prévu, Idées, Écarté et Jalons.
+- **Workflows du modèle SDR** : la release vérifie que le tag correspond à la version de `manifest.json` au lieu de la réécrire.
+
+### Corrigé
+- Le panneau affichait le mot « null » au-dessus de la recherche quand aucune vérification de tous les packages n'avait encore eu lieu.
+
 ## [0.8.1] - 2026-12-19
 
 ### Corrigé

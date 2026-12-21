@@ -3,7 +3,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.8.1";
+const PANEL_VERSION = "0.8.2";
 
 const TEXTS = {
   fr: {
@@ -183,13 +183,18 @@ const TEXTS = {
 const PACKAGES_SNIPPET = "homeassistant:\n  packages: !include_dir_named packages\n";
 
 const STYLE = `
-  :host { display: block; height: 100%; background: var(--primary-background-color); color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
+  /* La mise en page suit la largeur réellement disponible pour le panneau (requête de
+     conteneur), jamais la taille de l'écran : dans le Hub SDR, le menu du hub prend déjà
+     une colonne (spec 03, section 17 ; constat sur un MacBook Pro 13 pouces, 1280 × 800). */
+  :host { display: block; height: 100%; container: pk / inline-size; background: var(--primary-background-color); color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
   .top { display: flex; align-items: center; gap: 12px; height: var(--header-height, 56px); padding: 0 16px; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, white); font-size: 20px; }
   .wrap { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; padding: 16px; box-sizing: border-box; height: calc(100% - var(--header-height, 56px)); }
-  @media (max-width: 800px) {
+  @container pk (max-width: 900px) {
+    /* Moins de 900 px pour le panneau : la liste passe au-dessus de l'éditeur, qui garde
+       toute la largeur ; c'est la page qui défile, la barre reste collée en haut */
     .wrap { grid-template-columns: 1fr; height: auto; }
-    /* Écran étroit : c'est la page qui défile, la barre reste collée en haut */
     .card { overflow: visible; }
+    .card.side { max-height: 40vh; overflow: auto; }
   }
   .card { background: var(--card-background-color); border-radius: var(--ha-card-border-radius, 12px); box-shadow: var(--ha-card-box-shadow, none); border: 1px solid var(--divider-color); padding: 16px; overflow: auto; }
   h2 { font-size: 16px; margin: 0 0 8px; }
@@ -225,7 +230,7 @@ const STYLE = `
   /* Dans le Hub SDR : même principe qu'en page autonome, chaque colonne défile
      dans sa carte, ce qui garde la barre de boutons collante (0.6.1). La hauteur
      retire la barre du hub et la ligne de version. */
-  @media (min-width: 801px) { .wrap.embedded { height: calc(100vh - var(--header-height, 56px) - 52px); } }
+  @container pk (min-width: 901px) { .wrap.embedded { height: calc(100vh - var(--header-height, 56px) - 52px); } }
   .toolbar { position: sticky; top: -16px; z-index: 2; background: var(--card-background-color); margin: 0 -16px; padding: 4px 16px 8px; border-bottom: 1px solid var(--divider-color); }
   .toolbar .bar { margin: 8px 0 4px; }
   .results { max-height: 40vh; overflow: auto; }
@@ -693,11 +698,12 @@ class PackageKeeperPanel extends HTMLElement {
     }
 
     // Liste
-    const side = this._el("div", { class: "card" },
+    const side = this._el("div", { class: "card side" },
       this._el("h2", { text: t.packages }),
       o ? this._el("div", { class: "muted", text: this._fmt(t.folder, { dir: o.directory }) }) : null,
       this._el("div", { class: "bar" }, this._el("button", { text: t.newPackage, onclick: () => this._new() })));
-    side.append(this._renderAudit(), this._renderList());
+    // append(null) écrirait le texte « null » : on écarte les blocs absents
+    side.append(...[this._renderAudit(), this._renderList()].filter(Boolean));
     if (o?.deleted?.length) {
       side.append(this._el("h2", { text: t.deleted }));
       const del = this._el("ul");

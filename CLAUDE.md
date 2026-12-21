@@ -22,7 +22,7 @@ Intégration Home Assistant (domaine `package_keeper`). Elle enregistre les pack
   - envoi par `async_notify_admin`.
 - **Synchronisation entre agents** : carnet Evernote dédié (00 : le protocole, 01 : la spécification, 02 : le journal, où l'on ajoute ses entrées à la fin).
 
-## Socle `hub_sdr` (Hub SDR, 0.3.2 depuis Package Keeper 0.8.1)
+## Socle `hub_sdr` (Hub SDR, 0.3.3 depuis Package Keeper 0.8.2)
 - **Référence** : `ha-sdr/hub_sdr/` (spec : note 03 du carnet Evernote). Copié **tel quel** dans `custom_components/package_keeper/hub_sdr/`, jamais modifié ici ; le test `test_hub_copy_identical` vérifie les SHA-256 du `CHANGELOG_hub_sdr.md`.
 - La page n'est plus enregistrée par `panel_custom` : c'est le hub qui la pose à `/package-keeper` (`async_register_brick` dans `__init__.py`). En mode intégré (`hub.embedded`), pas de barre de titre ; le rechargement après mise à jour est géré par le hub.
 - `config_panel` reste False (Package Keeper a un options flow).
@@ -68,4 +68,5 @@ Un changement de statut sans version (PR, refus, nouvelle exigence de HA) décle
 - **CHANGELOG** : phrase d'en-tête Keep a Changelog 1.1.0 (fr) et SemVer ; rubriques Ajouté, Modifié, Obsolète, Supprimé, Corrigé, Sécurité.
 - **Dépôt GitHub** : description en anglais ; zip construit à chaque push sur main (job `build-zip` de `validate.yml`) ; topics fixés par Mathieu avec `gh repo edit`, contrôlés par le job `repository`.
 - **Ressources proposées, jamais copiées** : blueprints, modèles et entrées sont proposés par un bouton natif de HA ou un texte à copier, jamais écrits par l'intégration.
-- **README et ROADMAP** : modèle SDR à venir dans ha-sdr ; garder la structure actuelle d'ici là.
+- **README, ROADMAP, CONTRIBUTING, workflows** : modèles SDR de `ha-sdr/templates` (1.1.0) appliqués en 0.8.2. README.md et README.fr.md ont les mêmes titres dans le même ordre ; ROADMAP sans rubrique « Fait » ; CONTRIBUTING.md copié tel quel. La clé `documentation` du manifest pointe vers le dépôt GitHub (invitation à l'étoile du hub 0.3.3).
+- **Mise en page du panneau** : requête de conteneur (`container: pk / inline-size` sur `:host`), jamais la largeur de l'écran ; sous 900 px, la liste passe au-dessus de l'éditeur. Vérifier dans Chrome à 1280 × 800 dans le Hub (spec 03, section 17).
