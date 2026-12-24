@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 import voluptuous as vol
 
 from .const import DOMAIN, MAX_PACKAGE_BYTES
+from .importer import from_automation
 from .manager import PackageManager
 from .modernize import modernize
 from .store import PackageError
@@ -163,6 +164,27 @@ async def ws_modernize(manager: PackageManager, msg: dict[str, Any]) -> dict:
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/from_automation",
+        vol.Required("config"): dict,
+        vol.Required("name"): _NAME,
+    }
+)
+@websocket_api.async_response
+@_handler
+async def ws_from_automation(manager: PackageManager, msg: dict[str, Any]) -> dict:
+    """Importer une automatisation de l'éditeur (0.9.0). Le panneau a lu sa configuration par
+    l'API de l'éditeur de HA ; on renvoie le texte d'un package, avec un nouvel id. Rien n'est
+    écrit : l'utilisateur relit puis enregistre comme n'importe quel package."""
+    setup = await manager.async_setup_info()
+    lang = manager.hass.config.language or "en"
+    return await manager.hass.async_add_executor_job(
+        lambda: from_automation(msg["config"], name=msg["name"], mode=setup.mode, lang=lang)
+    )
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/audit"})
 @websocket_api.async_response
 @_handler
@@ -292,5 +314,6 @@ def async_register(hass: HomeAssistant) -> None:
         ws_reload,
         ws_audit,
         ws_modernize,
+        ws_from_automation,
     ):
         websocket_api.async_register_command(hass, command)

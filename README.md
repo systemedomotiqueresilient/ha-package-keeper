@@ -97,6 +97,11 @@ The **Package Keeper** panel appears in the sidebar, for administrators only. If
    - The rewrite is done **in the editor only**: nothing is saved. The panel lists each replaced line; *Undo the modernisation* puts the previous text back. Then *Check* and *Save* as usual, with the same configuration check and rollback.
    - Only these keys change, in place: comments, quotes, indentation and key order stay as they are. The context comes from the YAML structure, not from a text search: a sensor's `platform: template` or a `service:` inside `data:` is never touched.
    - The result is read again and compared with the original: if anything other than these keys would differ, nothing is proposed.
+10. **Import from the editor** (0.9.0): turns an automation created in Home Assistant's automation editor into a new package. Pick it in the list (unavailable ones first), or use Entity Brief's *Open in Package Keeper* link.
+    - Its configuration is read through the editor's own API; `automations.yaml` is never opened nor modified.
+    - The package gets a **new id**, otherwise it would clash with the one in the editor, and its old syntax is already modernised. Review it, choose the file name, then *Save* as usual.
+    - Then **delete the old automation in the editor**. Until you do, Package Keeper does not reload automations, or both would run: *Check and reload* only reloads once it is gone.
+    - The area, labels and category of the old automation do not follow: note them before deleting it, then set them again on the new one.
 
 ## Checking all packages after a Home Assistant update
 

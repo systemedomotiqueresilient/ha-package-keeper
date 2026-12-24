@@ -99,6 +99,11 @@ Le panneau **Package Keeper** apparaît dans la barre latérale, pour les admini
    - La réécriture se fait **dans l'éditeur seulement** : rien n'est enregistré. Le panneau liste chaque ligne remplacée ; *Annuler la modernisation* remet le texte d'avant. Ensuite, *Vérifier* et *Enregistrer* comme d'habitude, avec le même contrôle de configuration et le même retour arrière.
    - Seules ces clés changent, sur place : commentaires, guillemets, indentation et ordre des clés restent tels quels. Le contexte vient de la structure du YAML, pas d'une recherche de texte : le `platform: template` d'un capteur ou un `service:` dans `data:` ne sont jamais touchés.
    - Le résultat est relu et comparé à l'original : s'il différait sur autre chose que ces clés, rien n'est proposé.
+10. **Importer depuis l'éditeur** (0.9.0) : transforme une automatisation créée dans l'éditeur d'automatisation de Home Assistant en nouveau package. Choisissez-la dans la liste (les indisponibles en tête), ou passez par le lien *Ouvrir dans Package Keeper* d'Entity Brief.
+    - Sa configuration est lue par l'API de l'éditeur lui-même : `automations.yaml` n'est jamais ouvert ni modifié.
+    - Le package reçoit un **nouvel id**, sinon il serait en double avec celui de l'éditeur, et sa syntaxe ancienne est déjà modernisée. Relisez, choisissez le nom du fichier, puis *Enregistrer* comme d'habitude.
+    - Ensuite, **supprimez l'ancienne automatisation dans l'éditeur**. Tant qu'elle existe, Package Keeper ne recharge pas les automatisations, sinon les deux tourneraient : *Vérifier et recharger* ne recharge qu'une fois qu'elle a disparu.
+    - La pièce, les étiquettes et la catégorie de l'ancienne ne suivent pas : notez-les avant de la supprimer, puis redonnez-les à la nouvelle.
 
 ## Vérifier tous les packages après une mise à jour de Home Assistant
 

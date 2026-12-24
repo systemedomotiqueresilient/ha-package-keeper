@@ -3,7 +3,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.8.2";
+const PANEL_VERSION = "0.9.0";
 
 const TEXTS = {
   fr: {
@@ -58,6 +58,19 @@ const TEXTS = {
     backups: "Versions sauvegardées de « {name} »",
     noBackup: "Aucune sauvegarde.",
     unsaved: "Modifications non enregistrées : les abandonner ?",
+    importInfo: "Automatisation « {alias} » importée depuis l'éditeur, avec un nouvel id. Relisez, choisissez le nom du fichier, puis « Enregistrer ». Ensuite, supprimez l'ancienne dans l'éditeur : tant qu'elle existe, Package Keeper ne recharge pas les automatisations, sinon les deux tourneraient. La nouvelle ne reprend ni la pièce, ni les étiquettes, ni la catégorie de l'ancienne : notez-les avant de la supprimer.",
+    importModernized: "{n} élément(s) de syntaxe ancienne déjà modernisé(s).",
+    importOpen: "Ouvrir l'ancienne dans l'éditeur",
+    importWaiting: "L'ancienne automatisation « {alias} » existe encore. Supprimez-la dans l'éditeur (menu ⋮ → Supprimer), puis :",
+    importCheck: "Vérifier et recharger",
+    importDone: "L'ancienne automatisation a été supprimée : le package a pris le relais. Sa pièce, ses étiquettes et sa catégorie ne suivent pas : redonnez-les-lui dans ses paramètres.",
+    importOpenNew: "Ouvrir la nouvelle",
+    importButton: "Importer depuis l'éditeur",
+    importChoose: "Automatisation de l'éditeur à transformer en package",
+    importNone: "Aucune automatisation avec un id.",
+    importUnavailable: "indisponible",
+    importNotEditor: "configuration introuvable dans l'éditeur : cette automatisation vient sans doute d'un package ou d'un fichier YAML",
+    importFailed: "Import impossible : {msg}",
     disabledTitle: "Les packages ne sont pas activés",
     disabledText: "Package Keeper ne modifie jamais configuration.yaml. Ajoutez vous-même ces lignes au début de /config/configuration.yaml, puis redémarrez Home Assistant :",
     disabledHow: "Pour éditer configuration.yaml : installez l'application complémentaire Samba share (Paramètres → Modules complémentaires) si ce n'est pas déjà fait, ouvrez le partage « config » depuis votre ordinateur, puis modifiez le fichier avec un éditeur de texte comme Notepad++ (en UTF-8, sans tabulations). Faites une sauvegarde avant.",
@@ -89,6 +102,7 @@ const TEXTS = {
       config_invalid: "La configuration de Home Assistant ne passait plus le contrôle.",
       invalid_content: "Le package contient des erreurs que Home Assistant ne signalerait qu'au démarrage. Rien n'a été écrit.",
       modernize_failed: "La réécriture automatique n'est pas sûre pour ce package : rien n'a été changé. Donnez son contenu et l'avis à votre IA.",
+      not_an_automation: "Ce n'est pas une automatisation de l'éditeur (id manquant ou illisible).",
       unknown: "Erreur inattendue.",
     },
   },
@@ -144,6 +158,19 @@ const TEXTS = {
     backups: "Saved versions of “{name}”",
     noBackup: "No backup.",
     unsaved: "Unsaved changes: discard them?",
+    importInfo: "Automation \"{alias}\" imported from the editor, with a new id. Review it, choose the file name, then \"Save\". Then delete the old one in the editor: while it exists, Package Keeper does not reload automations, or both would run. The new one does not take over the area, labels or category of the old one: note them before deleting it.",
+    importModernized: "{n} old syntax item(s) already modernised.",
+    importOpen: "Open the old one in the editor",
+    importWaiting: "The old automation \"{alias}\" still exists. Delete it in the editor (⋮ menu → Delete), then:",
+    importCheck: "Check and reload",
+    importDone: "The old automation was deleted: the package has taken over. Its area, labels and category do not follow: set them again in its settings.",
+    importOpenNew: "Open the new one",
+    importButton: "Import from the editor",
+    importChoose: "Editor automation to turn into a package",
+    importNone: "No automation with an id.",
+    importUnavailable: "unavailable",
+    importNotEditor: "configuration not found in the editor: this automation probably comes from a package or a YAML file",
+    importFailed: "Import not possible: {msg}",
     disabledTitle: "Packages are not enabled",
     disabledText: "Package Keeper never modifies configuration.yaml. Add these lines yourself at the top of /config/configuration.yaml, then restart Home Assistant:",
     disabledHow: "To edit configuration.yaml: install the Samba share add-on (Settings → Add-ons) if not done yet, open the “config” share from your computer, then edit the file with a text editor such as Notepad++ (UTF-8, no tabs). Make a backup first.",
@@ -175,10 +202,17 @@ const TEXTS = {
       config_invalid: "Home Assistant's configuration no longer passed the check.",
       invalid_content: "The package contains errors Home Assistant would only report at startup. Nothing was written.",
       modernize_failed: "The automatic rewrite is not safe for this package: nothing was changed. Give its content and the advice to your AI.",
+      not_an_automation: "This is not an automation from the editor (missing or unreadable id).",
       unknown: "Unexpected error.",
     },
   },
 };
+
+// Nom de fichier proposé à l'import : l'identifiant de l'entité, sinon l'alias simplifié
+function suggestedName(entityId, alias) {
+  const base = ((entityId || "").replace(/^automation\./, "") || alias).normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  return base.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 80) || "automatisation";
+}
 
 const PACKAGES_SNIPPET = "homeassistant:\n  packages: !include_dir_named packages\n";
 
@@ -208,7 +242,8 @@ const STYLE = `
   .badge.error { background: var(--error-color, #db4437); }
   .audit { margin: 8px 0; }
   button { font: inherit; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; background: var(--primary-color); color: var(--text-primary-color, white); }
-  button.flat { background: transparent; color: var(--primary-color); border: 1px solid var(--divider-color); }
+  button.flat, a.button { background: transparent; color: var(--primary-color); border: 1px solid var(--divider-color); }
+  a.button { font: inherit; border-radius: 8px; padding: 8px 14px; text-decoration: none; display: inline-block; }
   button.danger { background: var(--error-color); }
   button:disabled { opacity: .5; cursor: default; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
@@ -238,7 +273,7 @@ const STYLE = `
   select { font: inherit; width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); }
   pre { white-space: pre-wrap; font-family: var(--code-font-family, monospace); font-size: 12px; margin: 6px 0 0; }
   .dialog { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .dialog .card { width: min(700px, 92vw); max-height: 80vh; }
+  .dialog .card { width: min(700px, 92vw); max-height: 80vh; overflow: auto; }
 `;
 
 class PackageKeeperPanel extends HTMLElement {
@@ -309,6 +344,93 @@ class PackageKeeperPanel extends HTMLElement {
       if (document.visibilityState === "visible" && this.isConnected) this._refresh();
     });
     await this._refresh();
+    // Lien « Ouvrir dans Package Keeper » d'Entity Brief (0.9.0) : ?automation=<id>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("automation");
+    if (id) {
+      params.delete("automation");
+      const query = params.toString();
+      history.replaceState(history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+      await this._importAutomation(id);
+    }
+  }
+
+  // Automatisation de l'éditeur dont l'attribut id vaut configId (état public de HA)
+  _editorAutomation(configId) {
+    return Object.values(this._hass.states).find((st) =>
+      st.entity_id.startsWith("automation.") && String(st.attributes?.id) === configId);
+  }
+
+  // Importer une automatisation de l'éditeur (0.9.0) : sa configuration est lue par l'API de
+  // l'éditeur de HA, jamais dans automations.yaml ; rien n'est écrit avant « Enregistrer »
+  async _importAutomation(configId) {
+    if (this._dirty() && !confirm(this.t.unsaved)) return;
+    const s = this._state;
+    try {
+      let config;
+      try {
+        config = await this._hass.callApi("GET", `config/automation/config/${encodeURIComponent(configId)}`);
+      } catch (_err) {
+        throw new Error(this.t.importNotEditor);
+      }
+      const state = this._editorAutomation(configId);
+      const name = suggestedName(state?.entity_id, String(config?.alias || ""));
+      const r = await this._ws("from_automation", { config, name });
+      Object.assign(s, { current: "", isNew: true, newName: name, text: r.text, original: "", result: null, modernized: null,
+        importing: { oldId: r.old_id, newId: r.new_id, alias: r.alias, modernized: r.modernized, done: false } });
+    } catch (err) {
+      s.result = { ok: false, error: "import", detail: this._fmt(this.t.importFailed, { msg: err.message || err.body?.message || err.error || "?" }) };
+    }
+    this._render();
+  }
+
+  // Choix d'une automatisation (0.9.0) : celles qui ont un id, indisponibles d'abord
+  _chooseAutomation() {
+    const t = this.t;
+    const autos = Object.values(this._hass.states)
+      .filter((st) => st.entity_id.startsWith("automation.") && st.attributes?.id != null)
+      .map((st) => ({ id: String(st.attributes.id), name: st.attributes.friendly_name || st.entity_id, entityId: st.entity_id, unavailable: st.state === "unavailable" }))
+      .sort((a, b) => (b.unavailable - a.unavailable) || a.name.localeCompare(b.name));
+    const box = this._el("div", { class: "card" }, this._el("h2", { text: t.importChoose }));
+    if (!autos.length) box.append(this._el("p", { class: "muted", text: t.importNone }));
+    const list = this._el("ul");
+    for (const a of autos) {
+      list.append(this._el("li", { onclick: () => { dialog.remove(); this._importAutomation(a.id); } },
+        this._el("div", { class: "n", text: a.unavailable ? `${a.name} · ${t.importUnavailable}` : a.name }),
+        this._el("div", { class: "muted", text: a.entityId })));
+    }
+    box.append(list, this._el("div", { class: "bar" },
+      this._el("button", { class: "flat", text: t.close, onclick: () => dialog.remove() })));
+    const dialog = this._el("div", { class: "dialog" }, box);
+    dialog.addEventListener("click", (ev) => { if (ev.target === dialog) dialog.remove(); });
+    this.shadowRoot.append(dialog);
+  }
+
+  async _checkImportAndReload(services) {
+    const imp = this._state.importing;
+    if (imp && this._editorAutomation(imp.oldId)) {
+      imp.waitingAgain = true;
+      this._render();
+      return;
+    }
+    if (imp) imp.done = true;
+    await this._reload(services);
+  }
+
+  _renderImport() {
+    const imp = this._state.importing;
+    if (!imp) return null;
+    const t = this.t;
+    if (imp.done) {
+      return this._el("div", { class: "msg ok", text: t.importDone },
+        this._el("div", { class: "bar" },
+          this._el("a", { class: "button", href: `/config/automation/edit/${encodeURIComponent(imp.newId)}`, text: t.importOpenNew })));
+    }
+    const box = this._el("div", { class: "msg info", text: this._fmt(t.importInfo, { alias: imp.alias }) });
+    if (imp.modernized) box.append(this._el("div", { text: this._fmt(t.importModernized, { n: imp.modernized }) }));
+    box.append(this._el("div", { class: "bar" },
+      this._el("a", { class: "button flat", href: `/config/automation/edit/${encodeURIComponent(imp.oldId)}`, text: t.importOpen })));
+    return box;
   }
 
   async _refresh() {
@@ -327,7 +449,7 @@ class PackageKeeperPanel extends HTMLElement {
   async _open(name) {
     if (this._dirty() && !confirm(this.t.unsaved)) return;
     const { text } = await this._ws("read", { name });
-    Object.assign(this._state, { current: name, isNew: false, text, original: text, result: null, modernized: null });
+    Object.assign(this._state, { current: name, isNew: false, text, original: text, result: null, modernized: null, importing: null });
     this._render();
   }
 
@@ -387,7 +509,7 @@ class PackageKeeperPanel extends HTMLElement {
 
   _new() {
     if (this._dirty() && !confirm(this.t.unsaved)) return;
-    Object.assign(this._state, { current: "", isNew: true, newName: "", text: "", original: "", result: null, modernized: null });
+    Object.assign(this._state, { current: "", isNew: true, newName: "", text: "", original: "", result: null, modernized: null, importing: null });
     this._render();
   }
 
@@ -559,9 +681,9 @@ class PackageKeeperPanel extends HTMLElement {
       const key = { checked: "checked", saved: "saved", restored: "restored", deleted: "deletedOk", renamed: "renamedOk" }[r.action] || "saved";
       box.append(this._el("div", { class: "msg ok", text: this._fmt(t[key], { name: r.name, old: r.renamed_from }) }));
     } else {
-      const text = r.rolled_back ? t.rolledBack : t.errors[r.error] || t.errors.unknown;
+      const text = r.error === "import" ? r.detail : r.rolled_back ? t.rolledBack : t.errors[r.error] || t.errors.unknown;
       const msg = this._el("div", { class: "msg err", text });
-      if (r.detail) msg.append(this._el("pre", { text: r.detail }));
+      if (r.detail && r.error !== "import") msg.append(this._el("pre", { text: r.detail }));
       box.append(msg);
     }
     if (r.ok && r.removed?.length) {
@@ -574,7 +696,14 @@ class PackageKeeperPanel extends HTMLElement {
         this._el("a", { href: "/config/entities", text: t.orphansLink })));
     }
     if (r.ok && r.action !== "checked") {
-      if (r.reload?.length) {
+      const imp = this._state.importing;
+      if (r.reload?.length && imp && !imp.done && r.reload.includes("automation.reload")) {
+        // Import (0.9.0) : pas de rechargement des automatisations tant que l'ancienne existe
+        const waiting = Boolean(this._editorAutomation(imp.oldId));
+        box.append(this._el("div", { class: waiting ? "msg warn" : "msg info" },
+          this._el("span", { text: `${waiting ? this._fmt(t.importWaiting, { alias: imp.alias }) : t.reloadHint} ` }),
+          this._el("button", { class: "flat", text: t.importCheck, onclick: () => this._checkImportAndReload(r.reload) })));
+      } else if (r.reload?.length) {
         box.append(this._el("div", { class: "msg info" },
           this._el("span", { text: `${t.reloadHint} ${r.reload.join(", ")} ` }),
           this._el("button", { class: "flat", text: t.reload, onclick: () => this._reload(r.reload) })));
@@ -701,7 +830,9 @@ class PackageKeeperPanel extends HTMLElement {
     const side = this._el("div", { class: "card side" },
       this._el("h2", { text: t.packages }),
       o ? this._el("div", { class: "muted", text: this._fmt(t.folder, { dir: o.directory }) }) : null,
-      this._el("div", { class: "bar" }, this._el("button", { text: t.newPackage, onclick: () => this._new() })));
+      this._el("div", { class: "bar" },
+        this._el("button", { text: t.newPackage, onclick: () => this._new() }),
+        this._el("button", { class: "flat", text: t.importButton, onclick: () => this._chooseAutomation() })));
     // append(null) écrirait le texte « null » : on écarte les blocs absents
     side.append(...[this._renderAudit(), this._renderList()].filter(Boolean));
     if (o?.deleted?.length) {
@@ -715,6 +846,8 @@ class PackageKeeperPanel extends HTMLElement {
     // Éditeur
     const main = this._el("div", { class: "card" });
     main.append(this._el("p", { class: "muted", text: t.intro }));
+    const importBox = this._renderImport();
+    if (importBox) main.append(importBox);
     if (o?.mode === "include_dir_merge_named") main.append(this._el("div", { class: "msg info", text: t.mergeMode }));
     if (s.current !== null) {
       if (s.isNew) {
